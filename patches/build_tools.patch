@@ -21,8 +21,22 @@ index a9c6db1..1510c0b 100755
  # build
  build_sln.make()
  
+diff --git a/scripts/base.py b/scripts/base.py
+index a4c7792..2061e7d 100644
+--- a/scripts/base.py
++++ b/scripts/base.py
+@@ -400,6 +400,9 @@ def cmd(prog, args=[], is_no_errors=False):
+   ret = 0
+   if ("windows" == host_platform()):
+     sub_args = args[:]
++    if prog.lower().endswith(".py"):
++      sub_args.insert(0, get_path(prog))
++      prog = sys.executable
+     sub_args.insert(0, get_path(prog))
+     ret = subprocess.call(sub_args, stderr=subprocess.STDOUT, shell=True)
+   else:
 diff --git a/scripts/build_js.py b/scripts/build_js.py
-index efb1612..ab2ed94 100644
+index efb1612..2606f19 100644
 --- a/scripts/build_js.py
 +++ b/scripts/build_js.py
 @@ -68,7 +68,6 @@ def make():
@@ -38,10 +52,19 @@ index efb1612..ab2ed94 100644
  
  def _run_grunt(directory, params=[]):
 -  return base.cmd_in_dir(directory, "grunt", params)
-+  return base.cmd_in_dir(directory, "npm", ["exec", "--offline", "--", "grunt"] + params)
++  return base.cmd_in_dir(directory, "node", ["node_modules/grunt-cli/bin/grunt"] + params)
  
  def _run_build_py(directory, params=[]):
    branding = config.option("branding-name")
+@@ -130,7 +129,7 @@ def _run_build_py(directory, params=[]):
+ 
+ def build_interface(directory):
+   _run_npm(directory)
+-  _run_grunt(directory, ["--force", "--verbose"] + base.web_apps_addons_param())
++  _run_grunt(directory, [] + base.web_apps_addons_param())
+   return
+ 
+ def get_build_param(minimize=True):
 diff --git a/scripts/core_common/modules/boost.py b/scripts/core_common/modules/boost.py
 index 26acde4..2af2069 100644
 --- a/scripts/core_common/modules/boost.py
@@ -61,6 +84,19 @@ index 26acde4..2af2069 100644
      if (-1 != config.option("platform").find("win_32")) and not base.is_file("../build/win_32/lib/libboost_system-" + win_vs_version + "-mt-x32-1_72.lib"):
        is_need_patch = True
        base.cmd("bootstrap.bat", [win_boot_arg])
+diff --git a/scripts/core_common/modules/heif.py b/scripts/core_common/modules/heif.py
+index 28b5037..725873d 100644
+--- a/scripts/core_common/modules/heif.py
++++ b/scripts/core_common/modules/heif.py
+@@ -29,7 +29,7 @@ OLD_ENV = dict()
+ def get_vs_version():
+   vs_version = "14 2015"
+   if config.option("vs-version") == "2019":
+-    vs_version = "16 2019"
++    vs_version = "17 2022" if os.environ.get("VisualStudioVersion", "").startswith("17.") else "16 2019"
+   return vs_version
+ 
+ def get_xcode_sdk(platform):
 diff --git a/scripts/core_common/modules/icu.py b/scripts/core_common/modules/icu.py
 index 7c6a185..323b513 100755
 --- a/scripts/core_common/modules/icu.py

@@ -1,6 +1,7 @@
 """Compile from pinned, modified sources. Requires the platform toolchain."""
 import argparse
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -15,7 +16,14 @@ opts = ap.parse_args()
 root = opts.directory.resolve()
 tools = root / "build_tools"
 win = sys.platform == "win32"
+os.environ.update(DEPOT_TOOLS_METRICS="0", DEPOT_TOOLS_WIN_TOOLCHAIN="0",
+                  STORYBOOK_DISABLE_TELEMETRY="1", npm_config_audit="false")
 if win:
+    for tool in ("cl.exe", "perl.exe", "py.exe"):
+        if not shutil.which(tool):
+            ap.error(f"Missing {tool} on PATH")
+    os.environ["PY_PYTHON3"] = f"{sys.version_info.major}.{sys.version_info.minor}"
+    subprocess.run(["py", "-3", "-V"], check=True)
     if not opts.qt or not opts.vc:
         ap.error("Specify --qt and --vc from a Developer PowerShell")
     qt, vc = opts.qt.resolve(), opts.vc.resolve()

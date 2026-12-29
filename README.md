@@ -23,7 +23,7 @@ A browser visit reveals normal web request data to that site. The optional catal
 
 ### Build and install
 
-Use a clean directory, Python 3.10+, Git and a current Node.js with npm. Review [upstream dependencies](https://github.com/ONLYOFFICE/build_tools/tree/5a1f4bf174a4c8fe927625d7aba02e6306552446) first. Upstream recommends 100 GB of disk space for Ubuntu. On Windows, use a short source path and a Visual Studio x64 Developer PowerShell with the C++ tools and Qt 5 MSVC x64. Adjust the example paths. The scripts are under development.
+Use a clean directory, Python 3.10+, Git and a current Node.js with npm. Review [upstream dependencies](https://github.com/ONLYOFFICE/build_tools/tree/5a1f4bf174a4c8fe927625d7aba02e6306552446) first. Upstream recommends 100 GB of disk space for Ubuntu. On Windows, use a short source path and a Visual Studio x64 Developer PowerShell with the C++ tools and Qt 5 MSVC x64. Include Perl and the Python launcher (py.exe) on PATH. Adjust the example paths. The scripts are under development.
 
 ```sh
 git clone https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry.git
@@ -45,6 +45,8 @@ python build.py F:\oo-src --qt F:\Qt\5.15.2 --vc "$env:VSINSTALLDIR\VC\Auxiliary
 python install.py F:\oo-src\build_tools\out\win_64\onlyoffice\DesktopEditors "$env:LOCALAPPDATA\OfficeLocal"
 & "$env:LOCALAPPDATA\OfficeLocal\DesktopEditors.exe"
 ```
+
+For a graphical installer after compilation, run §python setup.py§ (§python3 setup.py§ on Ubuntu with §python3-tk§). Select the compiled folder and a new destination. Leave **Online templates** unchecked for offline use.
 
 The installer requires an already compiled folder. At the prompt press Enter for offline or type `y` for browser access to templates. For noninteractive installation append `--templates off` or `--templates on`. The destination must be new. No file associations, firewall changes, administrative installation, or removal of existing editors. Close all editor windows before testing a second build. Do not run upstream update commands on the patched checkout.
 
@@ -74,7 +76,9 @@ The installer requires an already compiled folder. At the prompt press Enter for
 
 ### Сборка и установка
 
-Команды для обеих систем приведены [выше](#build-and-install). Нужны чистая папка, Python 3.10+, Git, Node.js и npm. Ознакомьтесь с [зависимостями проекта](https://github.com/ONLYOFFICE/build_tools/tree/5a1f4bf174a4c8fe927625d7aba02e6306552446). Для Ubuntu разработчики рекомендуют 100 ГБ диска. В Windows используйте короткий путь, Developer PowerShell x64 от Visual Studio, инструменты C++ и Qt 5 MSVC x64. Подставьте свои пути.
+Команды для обеих систем приведены [выше](#build-and-install). Нужны чистая папка, Python 3.10+, Git, Node.js и npm. Ознакомьтесь с [зависимостями проекта](https://github.com/ONLYOFFICE/build_tools/tree/5a1f4bf174a4c8fe927625d7aba02e6306552446). Для Ubuntu разработчики рекомендуют 100 ГБ диска. В Windows используйте короткий путь, Developer PowerShell x64 от Visual Studio, инструменты C++ и Qt 5 MSVC x64. Добавьте Perl и Python Launcher (py.exe) в PATH. Подставьте свои пути.
+
+После компиляции откройте графический установщик командой §python setup.py§ (в Ubuntu нужна команда §python3 setup.py§ и пакет §python3-tk§). Выберите папку собранного редактора и новую папку установки. Для автономной работы оставьте флажок **Онлайн-шаблоны** снятым.
 
 Сначала выполните `build.py`. Скрипту `install.py` нужна папка с уже скомпилированной программой. При установке нажмите Enter для автономного режима или введите `да` для каталога в браузере. Для установки без вопросов добавьте `--templates off` либо `--templates on`. Выберите новую папку. Установщик не удаляет старый редактор, не меняет ассоциации файлов и брандмауэр. Перед запуском новой сборки закройте старую. Не обновляйте исходники штатной командой upstream поверх патчей.
 

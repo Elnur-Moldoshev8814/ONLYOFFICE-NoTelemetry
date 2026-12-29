@@ -13,8 +13,10 @@ sources = json.loads((root / "sources.json").read_text("utf8"))
 
 def fetch(data):
     repo, target, name = data
+    if Path(name).anchor or ".." in Path(name).parts:
+        raise ValueError(name)
     file = target / name
-    if not file.resolve().is_relative_to(target.resolve()):
+    if not file.is_relative_to(target):
         raise ValueError(name)
     file.parent.mkdir(parents=True, exist_ok=True)
     url = f"https://raw.githubusercontent.com/ONLYOFFICE/{repo}/{sources[repo]}/{name}"
@@ -33,6 +35,7 @@ with tempfile.TemporaryDirectory() as tmp:
         for patch in sorted((root / "patches").glob("*.patch")):
             repo = patch.stem
             folder = Path(tmp) / repo
+            folder.mkdir()
             paths = re.findall(r"^--- a/(.+)$", patch.read_text("utf8"), re.M)
             if not paths:
                 raise ValueError(repo)

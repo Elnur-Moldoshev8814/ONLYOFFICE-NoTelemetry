@@ -29,6 +29,50 @@ index 26acde4..2af2069 100644
      if (-1 != config.option("platform").find("win_32")) and not base.is_file("../build/win_32/lib/libboost_system-" + win_vs_version + "-mt-x32-1_72.lib"):
        is_need_patch = True
        base.cmd("bootstrap.bat", [win_boot_arg])
+diff --git a/scripts/core_common/modules/icu.py b/scripts/core_common/modules/icu.py
+index 7c6a185..9840774 100755
+--- a/scripts/core_common/modules/icu.py
++++ b/scripts/core_common/modules/icu.py
+@@ -59,7 +59,7 @@ def make():
+   if ("windows" == base.host_platform()):
+     platformToolset = "v140"
+     if (config.option("vs-version") == "2019"):
+-      platformToolset = "v142"
++      platformToolset = "v143" if os.environ.get("VisualStudioVersion", "").startswith("17.") else "v142"
+     need_platforms = []
+     if (-1 != config.option("platform").find("win_64")):
+       need_platforms.append("win_64")
+@@ -70,7 +70,7 @@ def make():
+       need_platforms.append("win_arm64")
+ 
+     def build_icu_win(source_dir, out_dir, icu_major):
+-      if base.is_dir(out_dir):
++      if all(os.path.isfile(os.path.join(out_dir, f)) and os.path.getsize(os.path.join(out_dir, f)) > (65536 if f.startswith("icudt") and f.endswith(".dll") else 0) for f in ("icuuc.lib", "icudt.lib", "icuuc" + icu_major + ".dll", "icudt" + icu_major + ".dll")):
+         return
+ 
+       compile_bat = []
+@@ -104,6 +104,8 @@ def make():
+       compile_bat.append("endlocal")
+       base.run_as_bat(compile_bat)
+ 
++      if not os.path.isfile(platform_args["out_lib_dir"] + "icuuc.lib") or os.path.getsize(platform_args["out_bin_dir"] + "icudt" + icu_major + ".dll") <= 65536:
++        raise RuntimeError("ICU build failed: inspect the selected MSVC toolset and Windows SDK")
+       base.create_dir(out_dir)
+       base.copy_file(platform_args['out_bin_dir'] + "icudt" + icu_major + ".dll", out_dir)
+       base.copy_file(platform_args['out_bin_dir'] + "icuuc" + icu_major + ".dll", out_dir)
+diff --git a/scripts/core_common/modules/v8_89.py b/scripts/core_common/modules/v8_89.py
+index db8390c..12183e0 100644
+--- a/scripts/core_common/modules/v8_89.py
++++ b/scripts/core_common/modules/v8_89.py
+@@ -237,7 +237,7 @@ def make():
+     base.copy_dir("./v8/third_party", "./v8/third_party_new")
+     if ("windows" == base.host_platform()):
+       os.chdir("v8")
+-      base.cmd("git", ["config", "--system", "core.longpaths", "true"], True)
++      base.cmd("git", ["config", "--local", "core.longpaths", "true"], True)
+       os.chdir("../")
+     v8_branch_version = "remotes/branch-heads/8.9"
+     if ("mac" == base.host_platform()):
 diff --git a/scripts/deploy_desktop.py b/scripts/deploy_desktop.py
 index 7d791fa..326c4ce 100644
 --- a/scripts/deploy_desktop.py

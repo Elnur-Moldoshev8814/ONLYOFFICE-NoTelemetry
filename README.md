@@ -6,9 +6,15 @@
 
 ## English
 
-This independent project modifies the desktop editor for Windows and Linux x64. It is separate from the [plugin collection](https://github.com/Elnur-Moldoshev8814/onlyoffice.github.io). **Source and installer scripts only. No finished native release has been validated.** Keep your existing editor until you have tested a new build on copies of your files.
+This independent project modifies the desktop editor for Windows and Linux x64. It is separate from the [plugin collection](https://github.com/Elnur-Moldoshev8814/onlyoffice.github.io). **Experimental Windows x64 build. No Linux editor binary has been tested.** Keep your existing editor until you have tested a new build on copies of your files.
 
 [DesktopEditors f05b3334](https://github.com/ONLYOFFICE/DesktopEditors/tree/f05b333402617733e8ed226c00fbfd53cfb1a1fe) is the baseline. [sources.json](sources.json) pins nine public repositories. [prepare.py](prepare.py) downloads those revisions and applies [six patches](patches). This avoids maintaining multiple copies of the upstream history. Downloads and third-party build dependencies require internet access. The upstream build may install system dependencies on Linux. Use an isolated build environment.
+
+### Windows ZIP
+
+Extract the entire archive to a short local path. Run `Install.exe` alongside the `editor` directory. The unsigned installer includes Python. Select a new installation folder (default `%LOCALAPPDATA%\Programs\OfficeLocal`). Leave **Online templates** unchecked to stay offline. Launch `DesktopEditors.exe` in the installed directory. Keep Microsoft Visual C++ x64 runtime libraries available. Do not run this build from the ZIP. Installation does not register file types or shortcuts. Settings use a separate OfficeLocal profile. To remove this copy, close it and remove only its installation folder. Keep your profile if it contains recovery files.
+
+On one Windows x64 system the installer window opened, a separate offline installation launched, a test DOCX opened and the converter passed TXT to DOCX and DOCX, XLSX and PPTX to PDF. Run `python smoke.py INSTALLED_FOLDER` in the source directory to repeat the converter checks. No TCP connection was observed in short startup and DOCX-opening samples. This does not cover transient traffic, UDP, DNS, operating system processes or all workflows. Saving from the graphical editor and printing remain unverified.
 
 ### Runtime policy
 
@@ -42,8 +48,8 @@ Windows x64
 
 ```powershell
 python build.py F:\oo-src --qt F:\Qt\5.15.2 --vc "$env:VSINSTALLDIR\VC\Auxiliary\Build"
-python install.py F:\oo-src\build_tools\out\win_64\onlyoffice\DesktopEditors "$env:LOCALAPPDATA\OfficeLocal"
-& "$env:LOCALAPPDATA\OfficeLocal\DesktopEditors.exe"
+python install.py F:\oo-src\build_tools\out\win_64\onlyoffice\DesktopEditors "$env:LOCALAPPDATA\Programs\OfficeLocal"
+& "$env:LOCALAPPDATA\Programs\OfficeLocal\DesktopEditors.exe"
 ```
 
 For a graphical installer after compilation, run `python setup.py` (`python3 setup.py` on Ubuntu with `python3-tk`). Select the compiled folder and a new destination. Leave **Online templates** unchecked for offline use.
@@ -62,7 +68,7 @@ The installer and packager filter the raw build. They exclude Qt bearer discover
 
 ### Packaging
 
-After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` on the target OS. Extract the resulting ZIP (Windows) or tar.gz (Linux) and run `python setup.py` from the extracted directory. Python with Tk is required. The bundled installer detects the `editor` folder. No network access is needed during installation. The Windows build targets the V8 library with four parallel jobs by default. Set `OFFICE_JOBS` to change this limit. The build itself downloads dependencies.
+After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` on the target OS. Extract the resulting ZIP (Windows) or tar.gz (Linux) and run `python setup.py` from the extracted directory. The script requires Python with Tk. To include a Windows executable use `python -m PyInstaller --onefile --windowed --name Install setup.py` and append `--setup dist/Install.exe` to the bundle command. The bundled installer detects the `editor` folder. No network access is needed during installation. The Windows build targets the V8 library with four parallel jobs by default. Set `OFFICE_JOBS` to change this limit. The build itself downloads dependencies.
 
 ### Verification
 
@@ -75,9 +81,15 @@ After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` o
 
 ## Русский
 
-Независимая модификация настольного редактора для Windows и Linux x64. [Коллекция плагинов](https://github.com/Elnur-Moldoshev8814/onlyoffice.github.io) находится отдельно. **Здесь исходники правок и скрипт установки. Готовая сборка редактора пока не прошла проверку.** Сохраните установленный редактор и проверяйте новую сборку на копиях документов.
+Независимая модификация настольного редактора для Windows и Linux x64. [Коллекция плагинов](https://github.com/Elnur-Moldoshev8814/onlyoffice.github.io) находится отдельно. **Экспериментальная сборка Windows x64. Готовый редактор Linux пока не проверен.** Сохраните установленный редактор и проверяйте новую сборку на копиях документов.
 
 Основа — [DesktopEditors f05b3334](https://github.com/ONLYOFFICE/DesktopEditors/tree/f05b333402617733e8ed226c00fbfd53cfb1a1fe). В [sources.json](sources.json) закреплены версии девяти публичных репозиториев. [prepare.py](prepare.py) скачивает их и применяет [шесть патчей](patches). Интернет нужен для получения исходников и зависимостей. На Linux инструменты сборки могут устанавливать системные пакеты. Рекомендуется отдельная среда сборки.
+
+### ZIP для Windows
+
+Полностью распакуйте архив в короткий локальный путь. Запустите `Install.exe` рядом с папкой `editor`. Установщик без цифровой подписи, Python встроен. Выберите новую папку (по умолчанию `%LOCALAPPDATA%\Programs\OfficeLocal`). Для автономной работы оставьте **Онлайн-шаблоны** выключенными. Откройте `DesktopEditors.exe` в папке установленной программы. Нужны библиотеки Microsoft Visual C++ x64. Из самого ZIP программу запускать нельзя. Установщик не регистрирует типы файлов и не создаёт ярлыков. Настройки сохраняются в отдельном профиле OfficeLocal. Для удаления закройте программу и удалите только папку установки. Сохраните профиль, если в нём есть файлы для восстановления.
+
+На одном компьютере с Windows x64 открылись окно установщика, отдельно установленный автономный редактор и тестовый DOCX. Конвертер преобразовал TXT в DOCX, а также DOCX, XLSX и PPTX в PDF. Для повтора проверки в папке исходников выполните `python smoke.py ПАПКА_УСТАНОВКИ`. Во время кратких проверок запуска и открытия DOCX соединений TCP у редактора не замечено. Проверка не охватывает короткие соединения, UDP, DNS, системные процессы и все сценарии работы. Сохранение из графического редактора и печать пока не проверены.
 
 ### Изменения
 
@@ -108,7 +120,7 @@ After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` o
 
 ### Упаковка
 
-После успешной сборки выполните `python bundle.py ПАПКА_РЕДАКТОРА ПАПКА_РЕЗУЛЬТАТА` в целевой ОС. Распакуйте ZIP (Windows) или tar.gz (Linux) и запустите `python setup.py` из распакованной папки. Нужен Python с Tk. Установщик сам найдёт папку `editor`. При установке интернет не нужен. В Windows библиотека V8 по умолчанию собирается в четыре параллельных задания. Лимит меняется переменной `OFFICE_JOBS`. Сама сборка загружает зависимости из интернета.
+После успешной сборки выполните `python bundle.py ПАПКА_РЕДАКТОРА ПАПКА_РЕЗУЛЬТАТА` в целевой ОС. Распакуйте ZIP (Windows) или tar.gz (Linux) и запустите `python setup.py` из распакованной папки. Скрипту нужен Python с Tk. Чтобы добавить исполняемый установщик Windows, выполните `python -m PyInstaller --onefile --windowed --name Install setup.py` и добавьте `--setup dist/Install.exe` к команде упаковки. Установщик сам найдёт папку `editor`. При установке интернет не нужен. В Windows библиотека V8 по умолчанию собирается в четыре параллельных задания. Лимит меняется переменной `OFFICE_JOBS`. Сама сборка загружает зависимости из интернета.
 
 ### Проверки
 

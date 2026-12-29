@@ -14,10 +14,18 @@ class InstallTests(unittest.TestCase):
         self.src = self.root / "build"
         for name in ("DesktopEditors.exe", "editors.exe", "editors_helper.exe",
                      "converter/x2t.exe", "DesktopEditors", "editors_helper", "converter/x2t",
-                     "editors/sdkjs/local.js", "editors/web-apps/local.js"):
+                     "ascdocumentscore.dll", "libcef.dll", "platforms/qwindows.dll",
+                     "Qt5Core.dll", "Qt5Widgets.dll", "Qt5Gui.dll", "Qt5PrintSupport.dll",
+                     "Qt5Network.dll", "Qt5Svg.dll", "Qt5OpenGL.dll", "converter/DoctRenderer.config",
+                     "editors/sdkjs/common/Native/native.js", "editors/sdkjs/common/Native/jquery_native.js",
+                     "editors/sdkjs/word/sdk-all.js", "editors/sdkjs/slide/sdk-all.js", "editors/sdkjs/cell/sdk-all.js",
+                     "editors/web-apps/apps/documenteditor/main/code.js",
+                     "editors/web-apps/apps/spreadsheeteditor/main/code.js",
+                     "editors/web-apps/apps/presentationeditor/main/code.js",
+                     "editors/web-apps/vendor/xregexp/xregexp-all-min.js"):
             target = self.src / name
             target.parent.mkdir(exist_ok=True, parents=True)
-            target.touch()
+            target.write_bytes(b"mock")
         from unittest.mock import patch
         self.runtime = patch("linux_runtime.check_linux")
         self.runtime.start()
@@ -66,7 +74,7 @@ class InstallTests(unittest.TestCase):
             install(self.src, self.root / "dst", False)
 
     def test_reject_empty_assets(self):
-        (self.src / "editors/web-apps/local.js").unlink()
+        (self.src / "editors/web-apps/vendor/xregexp/xregexp-all-min.js").write_bytes(b"")
         with self.assertRaises(ValueError):
             install(self.src, self.root / "dst", True)
 

@@ -765,6 +765,41 @@ index 9f27182..c68259b 100644
          }
  
          if ( objRoot.contains("country") ) {
+diff --git a/win-linux/src/defines.h b/win-linux/src/defines.h
+index 5a1fcf0..38cd8d2 100644
+--- a/win-linux/src/defines.h
++++ b/win-linux/src/defines.h
+@@ -44,22 +44,22 @@
+ #define APP_NAME "DesktopEditors"
+ #define APP_TITLE "ONLYOFFICE"
+ #ifdef __linux
+-# define APP_DATA_PATH "/onlyoffice/desktopeditors"
+-# define REG_GROUP_KEY "onlyoffice"
+-# define APP_MUTEX_NAME "asc:editors"
++# define APP_DATA_PATH "/officelocal/desktopeditors"
++# define REG_GROUP_KEY "officelocal"
++# define APP_MUTEX_NAME "officelocal:editors"
+ # define DESKTOP_FILE_NAME "onlyoffice-desktopeditors"
+ #else
+-# define APP_DATA_PATH "/ONLYOFFICE/DesktopEditors"
++# define APP_DATA_PATH "/OfficeLocal/DesktopEditors"
+ # define APP_REG_NAME  "ONLYOFFICE"
+-# define REG_GROUP_KEY "ONLYOFFICE"
++# define REG_GROUP_KEY "OfficeLocal"
+ # define REG_UNINST_KEY "ONLYOFFICE Desktop Editors"
+-# define APP_MUTEX_NAME "TEAMLAB"
++# define APP_MUTEX_NAME "OfficeLocalEditors"
+ #endif
+ 
+ #define WINDOW_NAME "ONLYOFFICE"
+ #define WINDOW_TITLE WINDOW_NAME
+-#define WINDOW_CLASS_NAME L"DocEditorsWindowClass"
+-#define WINDOW_EDITOR_CLASS_NAME L"SingleWindowClass"
++#define WINDOW_CLASS_NAME L"OfficeLocalWindowClass"
++#define WINDOW_EDITOR_CLASS_NAME L"OfficeLocalSingleWindowClass"
+ #define REG_APP_NAME "DesktopEditors"
+ #define APP_DEFAULT_LOCALE "en-US"
+ #define APP_DEFAULT_SYSTEM_LOCALE 1
 diff --git a/win-linux/src/prop/cmainwindowimpl.cpp b/win-linux/src/prop/cmainwindowimpl.cpp
 index ae2c016..f6508f7 100644
 --- a/win-linux/src/prop/cmainwindowimpl.cpp

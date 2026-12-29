@@ -46,9 +46,16 @@ def validate(source):
     suffix = ".exe" if windows else ""
     required = [name + suffix for name in ("DesktopEditors", "editors_helper", "converter/x2t")]
     if windows:
-        required.append("editors.exe")
+        required.extend(["editors.exe", "ascdocumentscore.dll", "libcef.dll", "platforms/qwindows.dll",
+                         "Qt5Core.dll", "Qt5Widgets.dll", "Qt5Gui.dll", "Qt5PrintSupport.dll",
+                         "Qt5Network.dll", "Qt5Svg.dll", "Qt5OpenGL.dll"])
+    required.extend(["converter/DoctRenderer.config", "editors/web-apps/vendor/xregexp/xregexp-all-min.js",
+                     "editors/sdkjs/common/Native/native.js", "editors/sdkjs/common/Native/jquery_native.js"])
+    required.extend(f"editors/sdkjs/{kind}/sdk-all.js" for kind in ("word", "slide", "cell"))
+    required.extend(f"editors/web-apps/apps/{kind}editor/main/code.js"
+                    for kind in ("document", "spreadsheet", "presentation"))
     for file in required + ["index.html"]:
-        if not (source / file).is_file():
+        if not (source / file).is_file() or not (source / file).stat().st_size:
             raise ValueError(f"Missing {file}. Provide a compiled Desktop Editors folder.")
     for subdir in ["editors/sdkjs", "editors/web-apps"]:
         if not (source / subdir).is_dir() or not any((source / subdir).rglob("*.js")):
@@ -105,6 +112,6 @@ if __name__ == "__main__":
     mode = args.templates
     if mode is None:
         print("Online templates open in your browser only after a click.")
-        print("РћРЅР»Р°Р№РЅ-С€Р°Р±Р»РѕРЅС‹ РѕС‚РєСЂС‹РІР°СЋС‚СЃСЏ РІ Р±СЂР°СѓР·РµСЂРµ С‚РѕР»СЊРєРѕ РїРѕ РЅР°Р¶Р°С‚РёСЋ.")
-        mode = "on" if input("Enable / Р’РєР»СЋС‡РёС‚СЊ? [y/N] ").strip().lower() in {"y", "yes", "Рґ", "РґР°"} else "off"
+        print("Р С›Р Р…Р В»Р В°Р в„–Р Р…-РЎв‚¬Р В°Р В±Р В»Р С•Р Р…РЎвЂ№ Р С•РЎвЂљР С”РЎР‚РЎвЂ№Р Р†Р В°РЎР‹РЎвЂљРЎРѓРЎРЏ Р Р† Р В±РЎР‚Р В°РЎС“Р В·Р ВµРЎР‚Р Вµ РЎвЂљР С•Р В»РЎРЉР С”Р С• Р С—Р С• Р Р…Р В°Р В¶Р В°РЎвЂљР С‘РЎР‹.")
+        mode = "on" if input("Enable / Р вЂ™Р С”Р В»РЎР‹РЎвЂЎР С‘РЎвЂљРЎРЉ? [y/N] ").strip().lower() in {"y", "yes", "Р Т‘", "Р Т‘Р В°"} else "off"
     print(install(args.source, args.destination, mode == "on"))

@@ -10,7 +10,7 @@ from install import omit, validate
 HERE = Path(__file__).resolve().parent
 
 
-def bundle(folder, out):
+def bundle(folder, out, setup=None):
     folder = folder.resolve(strict=True)
     out = out.resolve()
     if out.is_relative_to(folder):
@@ -18,7 +18,17 @@ def bundle(folder, out):
     validate(folder)
     files = [(HERE / name, name) for name in
              ("install.py", "setup.py", "linux_runtime.py", "LICENSE", "README.md", "UPSTREAM.md", "sources.json")]
+    if setup:
+        if os.name != "nt" or not setup.is_file():
+            raise ValueError("A Windows setup executable is required.")
+        files.append((setup, "Install.exe"))
     files.append((folder, "editor"))
+    for name in ("patches", "notices", "prepare.py", "check_sources.py", "build.py", "verify_patches.py",
+                 "smoke.py", "bundle.py", "test_install.py", "test_runtime.py"):
+        files.append((HERE / name, "source/" + name))
+    for name in ("install.py", "setup.py", "linux_runtime.py", "sources.json", "README.md",
+                 "UPSTREAM.md", "LICENSE"):
+        files.append((HERE / name, "source/" + name))
     windows = os.name == "nt"
     archive = out / ("OfficeLocal-windows-x64.zip" if windows else "OfficeLocal-linux-x64.tar.gz")
     out.mkdir(parents=True, exist_ok=True)
@@ -55,5 +65,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("compiled", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--setup", type=Path)
     args = parser.parse_args()
-    print(bundle(args.compiled, args.output))
+    print(bundle(args.compiled, args.output, args.setup))

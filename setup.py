@@ -1,6 +1,7 @@
 """Optional graphical installer for the compiled local desktop build."""
 from pathlib import Path
 import os
+import sys
 import threading
 from queue import Queue
 import tkinter as tk
@@ -11,7 +12,7 @@ from install import install
 def main():
     win = os.name == "nt"
     dist = "win_64/onlyoffice/DesktopEditors" if win else "linux_64/onlyoffice/desktopeditors"
-    home = Path(__file__).resolve().parent
+    home = Path(sys.executable if getattr(sys, 'frozen', False) else __file__).resolve().parent
     payload = home / "editor"
     if not payload.is_dir():
         payload = home / "src/build_tools/out" / dist
@@ -22,7 +23,7 @@ def main():
     app.columnconfigure(0, weight=1)
     frame.columnconfigure(0, weight=1)
     src = tk.StringVar(value=str(payload))
-    dst = tk.StringVar(value=str((Path(os.environ["LOCALAPPDATA"]) if win else Path.home() / "Apps") / "OfficeLocal"))
+    dst = tk.StringVar(value=str((Path(os.environ["LOCALAPPDATA"]) / "Programs" if win else Path.home() / "Apps") / "OfficeLocal"))
     templates = tk.BooleanVar(value=False)
     status = tk.StringVar()
     results = Queue()
@@ -64,7 +65,7 @@ def main():
         if isinstance(result, Exception):
             messagebox.showerror("Ошибка / Error", str(result), parent=app)
         else:
-            messagebox.showinfo("Готово / Installed", str(result), parent=app)
+            messagebox.showinfo("Готово / Installed", "Запуск / Launch\n" + str(result), parent=app)
 
     def start():
         if not src.get().strip() or not dst.get().strip():

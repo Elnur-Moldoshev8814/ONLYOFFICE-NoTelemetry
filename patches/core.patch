@@ -1,13 +1,7 @@
 diff --git a/Common/Network/FileTransporter/src/FileTransporter_curl.cpp b/Common/Network/FileTransporter/src/FileTransporter_curl.cpp
-index e92203c3..0a68cc54 100644
+index e92203c3..cf170009 100644
 --- a/Common/Network/FileTransporter/src/FileTransporter_curl.cpp
 +++ b/Common/Network/FileTransporter/src/FileTransporter_curl.cpp
-@@ -1,4 +1,4 @@
--﻿/*
-+п»ї/*
-  * Copyright (C) Ascensio System SIA, 2009-2026
-  *
-  * This program is a free software product. You can redistribute it and/or
 @@ -35,252 +35,35 @@
  
  #include "FileTransporter_private.h"

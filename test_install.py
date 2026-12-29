@@ -38,6 +38,19 @@ class InstallTests(unittest.TestCase):
         self.page = self.src / "index.html"
         self.page.write_text('<head></head><script>/* office-templates */</script>', encoding="utf8")
 
+    @unittest.skipUnless(os.name == "nt", "Separate native Linux runtime tests")
+    def test_cli_templates(self):
+        import subprocess
+        import sys
+        for answer, selected in (("ДА", True), ("д", True), ("нет", False), ("", False)):
+            destination = self.root / ("answer-" + answer)
+            output = subprocess.run(
+                [sys.executable, "-X", "utf8", str(Path(__file__).with_name("install.py")),
+                 str(self.src), str(destination)],
+                input=answer + "\n", capture_output=True, encoding="utf-8", check=True)
+            self.assertIn("Включить?", output.stdout)
+            self.assertEqual((destination / "online-templates.enabled").exists(), selected)
+
     def test_archive(self):
         from bundle import bundle
         import tarfile

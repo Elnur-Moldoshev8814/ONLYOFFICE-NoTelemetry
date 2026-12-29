@@ -112,6 +112,6 @@ if __name__ == "__main__":
     mode = args.templates
     if mode is None:
         print("Online templates open in your browser only after a click.")
-        print("Р С›Р Р…Р В»Р В°Р в„–Р Р…-РЎв‚¬Р В°Р В±Р В»Р С•Р Р…РЎвЂ№ Р С•РЎвЂљР С”РЎР‚РЎвЂ№Р Р†Р В°РЎР‹РЎвЂљРЎРѓРЎРЏ Р Р† Р В±РЎР‚Р В°РЎС“Р В·Р ВµРЎР‚Р Вµ РЎвЂљР С•Р В»РЎРЉР С”Р С• Р С—Р С• Р Р…Р В°Р В¶Р В°РЎвЂљР С‘РЎР‹.")
-        mode = "on" if input("Enable / Р вЂ™Р С”Р В»РЎР‹РЎвЂЎР С‘РЎвЂљРЎРЉ? [y/N] ").strip().lower() in {"y", "yes", "Р Т‘", "Р Т‘Р В°"} else "off"
+        print("Онлайн-шаблоны открываются в браузере только по нажатию.")
+        mode = "on" if input("Enable / Включить? [y/N] ").strip().casefold() in {"y", "yes", "д", "да"} else "off"
     print(install(args.source, args.destination, mode == "on"))

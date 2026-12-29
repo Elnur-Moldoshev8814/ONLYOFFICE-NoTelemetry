@@ -22,3 +22,19 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.51.1
       - run: python check_ui.py ui-test
+
+  void:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        libc: [glibc, musl]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check installer and loader with Void Linux
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src ghcr.io/void-linux/void-${{ matrix.libc }}:latest sh -ec '
+            xbps-install -Suy xbps
+            xbps-install -Sy python3
+            python3 -B -m unittest -v
+          '

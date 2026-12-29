@@ -50,6 +50,12 @@ For a graphical installer after compilation, run `python setup.py` (`python3 set
 
 The installer requires an already compiled folder. At the prompt press Enter for offline or type `y` for browser access to templates. For noninteractive installation append `--templates off` or `--templates on`. The destination must be new. No file associations, firewall changes, administrative installation, or removal of existing editors. Close all editor windows before testing a second build. Do not run upstream update commands on the patched checkout.
 
+### Void Linux x86_64
+
+Target **Void glibc**. Build on Ubuntu and transfer the extracted Linux package with its executable permissions intact, or extract the tar.gz on Void. The Ubuntu build automation uses apt and should not run directly on Void. Use Python 3 and `python3 install.py ./editor "$HOME/Apps/OfficeLocal"`. Launch with `"$HOME/Apps/OfficeLocal/start-offline.sh"` from a graphical session. Install only a trusted local build. The installer uses `ldd` to check the executables, Qt XCB plugin and CEF if present. Resolve any reported missing libraries with XBPS. This does not verify graphical startup or all dynamically loaded plugins.
+
+A glibc editor is not a native musl package. For Void musl see the [Void handbook on glibc environments](https://docs.voidlinux.org/installation/musl.html). Tests use [Void containers](https://github.com/void-linux/void-containers) to check installer logic, a system executable on glibc and the refusal on musl. Full desktop testing is pending.
+
 ### Packaging
 
 After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` on the target OS. Extract the resulting ZIP (Windows) or tar.gz (Linux) and run `python setup.py` from the extracted directory. Python with Tk is required. The bundled installer detects the `editor` folder. No network access is needed during installation. The Windows build targets the V8 library with four parallel jobs by default. Set `OFFICE_JOBS` to change this limit. The build itself downloads dependencies.
@@ -85,6 +91,12 @@ After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` o
 После компиляции откройте графический установщик командой `python setup.py` (в Ubuntu нужна команда `python3 setup.py` и пакет `python3-tk`). Выберите папку собранного редактора и новую папку установки. Для автономной работы оставьте флажок **Онлайн-шаблоны** снятым.
 
 Сначала выполните `build.py`. Скрипту `install.py` нужна папка с уже скомпилированной программой. При установке нажмите Enter для автономного режима или введите `да` для каталога в браузере. Для установки без вопросов добавьте `--templates off` либо `--templates on`. Выберите новую папку. Установщик не удаляет старый редактор, не меняет ассоциации файлов и брандмауэр. Перед запуском новой сборки закройте старую. Не обновляйте исходники штатной командой upstream поверх патчей.
+
+### Void Linux x86_64
+
+Целевая система — **Void glibc**. Соберите редактор в Ubuntu и перенесите файлы с правами на исполнение или распакуйте tar.gz на Void. Скрипт сборки для Ubuntu использует apt, на Void его напрямую запускать не следует. Для установки нужен Python 3 и команда `python3 install.py ./editor "$HOME/Apps/OfficeLocal"`. В графическом сеансе запустите `"$HOME/Apps/OfficeLocal/start-offline.sh"`. Используйте только доверенную сборку. С помощью `ldd` установщик проверяет исполняемые файлы, плагин Qt XCB и CEF при наличии. Если не хватает библиотек, установите их через XBPS. Проверка не охватывает запуск графического интерфейса и все динамически загружаемые плагины.
+
+Сборка glibc не предназначена для прямого запуска в musl. Для Void musl см. [руководство Void по окружению glibc](https://docs.voidlinux.org/installation/musl.html). В [контейнерах Void](https://github.com/void-linux/void-containers) проверяются логика установки, системный исполняемый файл в glibc и отказ установки в musl. Полноценный запуск редактора ещё предстоит проверить.
 
 ### Упаковка
 

@@ -44,6 +44,9 @@ def install(source, destination, online):
         raise ValueError("Choose a new directory outside the source tree.")
     windows = os.name == "nt"
     page = configure_page(validate(source), online)
+    if not windows:
+        from linux_runtime import check_linux
+        check_linux(source)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         root = Path(tmp) / "office"

@@ -17,7 +17,7 @@ def bundle(folder, out):
         raise ValueError("Choose a destination outside the compiled tree")
     validate(folder)
     files = [(HERE / name, name) for name in
-             ("install.py", "setup.py", "LICENSE", "README.md", "UPSTREAM.md", "sources.json")]
+             ("install.py", "setup.py", "linux_runtime.py", "LICENSE", "README.md", "UPSTREAM.md", "sources.json")]
     files.append((folder, "editor"))
     windows = os.name == "nt"
     archive = out / ("OfficeLocal-windows-x64.zip" if windows else "OfficeLocal-linux-x64.tar.gz")

@@ -691,7 +691,7 @@ index f3e061b..816825a 100644
  
  INCLUDEPATH += $$PWD/src/prop \
 diff --git a/win-linux/defaults.pri b/win-linux/defaults.pri
-index 8ca3614..be08dec 100644
+index 8ca3614..da77066 100644
 --- a/win-linux/defaults.pri
 +++ b/win-linux/defaults.pri
 @@ -1,3 +1,5 @@
@@ -700,6 +700,22 @@ index 8ca3614..be08dec 100644
  QT  += core gui widgets printsupport
  QT  += svg
  
+@@ -197,14 +199,7 @@ ENV_PRODUCT_VERSION = $$(PRODUCT_VERSION)
+                VER_PRODUCT_VERSION_COMMAS=$$replace(FULL_PRODUCT_VERSION, \., ",")
+ }
+ 
+-CMD_IN_HELP_URL = $$join(URL_WEBAPPS_HELP,,\\\",\\\")
+-!isEmpty(CMD_IN_HELP_URL) {
+-    DEFINES += URL_WEBAPPS_HELP=$$CMD_IN_HELP_URL
+-    message(webapps help url: $$CMD_IN_HELP_URL)
+-} else {
+-    message(no webapps help url found)
+-}
+-
++# No remote help URL in local builds.
+ PLATFORM_BUILD=$$CORE_BUILDS_PLATFORM_PREFIX
+ 
+ core_linux:LIBS += -Wl,-unresolved-symbols=ignore-in-shared-libs
 diff --git a/win-linux/src/cascapplicationmanagerwrapper.cpp b/win-linux/src/cascapplicationmanagerwrapper.cpp
 index 9f27182..c68259b 100644
 --- a/win-linux/src/cascapplicationmanagerwrapper.cpp

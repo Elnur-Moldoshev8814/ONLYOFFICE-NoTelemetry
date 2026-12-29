@@ -1,5 +1,28 @@
+diff --git a/make.py b/make.py
+index a9c6db1..1510c0b 100755
+--- a/make.py
++++ b/make.py
+@@ -83,17 +83,7 @@ if ("1" == base.get_env("OO_ONLY_BUILD_JS")):
+ # core 3rdParty
+ make_common.make()
+ 
+-# desktop urls and update module
+-if config.check_option("module", "desktop"):
+-  config.extend_option("qmake_addon", "URL_WEBAPPS_HELP=https://download.onlyoffice.com/install/desktop/editors/help/v" + base.get_env('PRODUCT_VERSION') + "/apps")
+-
+-  if "windows" == base.host_platform():
+-    config.extend_option("config", "updmodule")
+-  # defaults, can be overridden via the environment
+-  if base.host_platform() in ["windows", "linux", "mac"]:
+-    base.set_env_default("DESKTOP_URL_UPDATES_MAIN_CHANNEL", "https://download.onlyoffice.com/install/desktop/editors/windows/onlyoffice/appcast.json")
+-    base.set_env_default("DESKTOP_URL_UPDATES_DEV_CHANNEL", "https://download.onlyoffice.com/install/desktop/editors/windows/onlyoffice/appcastdev.json")
+-
++# Local build without remote help and update channels.
+ # build
+ build_sln.make()
+ 
 diff --git a/scripts/build_js.py b/scripts/build_js.py
-index efb1612..2d8567f 100644
+index efb1612..ab2ed94 100644
 --- a/scripts/build_js.py
 +++ b/scripts/build_js.py
 @@ -68,7 +68,6 @@ def make():
@@ -10,6 +33,15 @@ index efb1612..2d8567f 100644
  
  
    # mobile
+@@ -114,7 +113,7 @@ def _run_npm_ci(directory):
+   return base.cmd_in_dir(directory, "npm", ["ci"])
+ 
+ def _run_grunt(directory, params=[]):
+-  return base.cmd_in_dir(directory, "grunt", params)
++  return base.cmd_in_dir(directory, "npm", ["exec", "--offline", "--", "grunt"] + params)
+ 
+ def _run_build_py(directory, params=[]):
+   branding = config.option("branding-name")
 diff --git a/scripts/core_common/modules/boost.py b/scripts/core_common/modules/boost.py
 index 26acde4..2af2069 100644
 --- a/scripts/core_common/modules/boost.py

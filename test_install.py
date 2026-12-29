@@ -18,6 +18,10 @@ class InstallTests(unittest.TestCase):
             target = self.src / name
             target.parent.mkdir(exist_ok=True, parents=True)
             target.touch()
+        from unittest.mock import patch
+        self.runtime = patch("linux_runtime.check_linux")
+        self.runtime.start()
+        self.addCleanup(self.runtime.stop)
         self.page = self.src / "index.html"
         self.page.write_text('<head></head><script>/* office-templates */</script>', encoding="utf8")
 

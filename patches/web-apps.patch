@@ -1,0 +1,176 @@
+diff --git a/build/appforms.json b/build/appforms.json
+index 663e9b0e..0b60bb29 100644
+--- a/build/appforms.json
++++ b/build/appforms.json
+@@ -46,7 +46,6 @@
+                         "notification": "common/main/lib/core/NotificationCenter",
+                         "keymaster": "common/main/lib/core/keymaster",
+                         "tip": "common/main/lib/util/Tip",
+-                        "analytics": "common/Analytics",
+                         "gateway": "common/Gateway",
+                         "locale": "common/locale",
+                         "irregularstack": "common/IrregularStack"
+@@ -97,11 +96,6 @@
+                             "deps": [
+                                 "jquery"
+                             ]
+-                        },
+-                        "analytics": {
+-                            "deps": [
+-                                "jquery"
+-                            ]
+                         }
+                     }
+                 }
+diff --git a/build/documenteditor.json b/build/documenteditor.json
+index bc01dba9..ec567886 100644
+--- a/build/documenteditor.json
++++ b/build/documenteditor.json
+@@ -46,7 +46,6 @@
+                         "notification": "common/main/lib/core/NotificationCenter",
+                         "keymaster": "common/main/lib/core/keymaster",
+                         "tip": "common/main/lib/util/Tip",
+-                        "analytics": "common/Analytics",
+                         "gateway": "common/Gateway",
+                         "locale": "common/locale",
+                         "irregularstack": "common/IrregularStack"
+@@ -92,11 +91,6 @@
+                             "deps": [
+                                 "jquery"
+                             ]
+-                        },
+-                        "analytics": {
+-                            "deps": [
+-                                "jquery"
+-                            ]
+                         }
+                     }
+                 }
+@@ -356,7 +350,6 @@
+             "src": [
+                 "../apps/common/locale.js",
+                 "../apps/common/Gateway.js",
+-                "../apps/common/Analytics.js",
+                 "../apps/common/main/lib/mods/dropdown.js",
+                 "../apps/common/main/lib/mods/modal.js",
+                 "../apps/common/main/lib/mods/tooltip.js",
+diff --git a/build/pdfeditor.json b/build/pdfeditor.json
+index 7bc21744..b58aa069 100644
+--- a/build/pdfeditor.json
++++ b/build/pdfeditor.json
+@@ -47,7 +47,6 @@
+                         "notification": "common/main/lib/core/NotificationCenter",
+                         "keymaster": "common/main/lib/core/keymaster",
+                         "tip": "common/main/lib/util/Tip",
+-                        "analytics": "common/Analytics",
+                         "gateway": "common/Gateway",
+                         "locale": "common/locale",
+                         "irregularstack": "common/IrregularStack"
+@@ -98,11 +97,6 @@
+                             "deps": [
+                                 "jquery"
+                             ]
+-                        },
+-                        "analytics": {
+-                            "deps": [
+-                                "jquery"
+-                            ]
+                         }
+                     }
+                 }
+diff --git a/build/presentationeditor.json b/build/presentationeditor.json
+index 42500bd1..92600d5b 100644
+--- a/build/presentationeditor.json
++++ b/build/presentationeditor.json
+@@ -48,7 +48,6 @@
+                         "notification": "common/main/lib/core/NotificationCenter",
+                         "keymaster": "common/main/lib/core/keymaster",
+                         "tip": "common/main/lib/util/Tip",
+-                        "analytics": "common/Analytics",
+                         "gateway": "common/Gateway",
+                         "locale": "common/locale",
+                         "irregularstack": "common/IrregularStack"
+@@ -94,11 +93,6 @@
+                             "deps": [
+                                 "jquery"
+                             ]
+-                        },
+-                        "analytics": {
+-                            "deps": [
+-                                "jquery"
+-                            ]
+                         }
+                     }
+                 }
+@@ -356,7 +350,6 @@
+             "src": [
+                 "../apps/common/locale.js",
+                 "../apps/common/Gateway.js",
+-                "../apps/common/Analytics.js",
+                 "../apps/common/main/lib/mods/dropdown.js",
+                 "../apps/common/main/lib/mods/modal.js",
+                 "../apps/common/main/lib/mods/tooltip.js",
+diff --git a/build/spreadsheeteditor.json b/build/spreadsheeteditor.json
+index fa4cee46..5f89f862 100644
+--- a/build/spreadsheeteditor.json
++++ b/build/spreadsheeteditor.json
+@@ -47,7 +47,6 @@
+                         "notification": "common/main/lib/core/NotificationCenter",
+                         "keymaster": "common/main/lib/core/keymaster",
+                         "tip": "common/main/lib/util/Tip",
+-                        "analytics": "common/Analytics",
+                         "gateway": "common/Gateway",
+                         "locale": "common/locale",
+                         "irregularstack": "common/IrregularStack"
+@@ -93,11 +92,6 @@
+                             "deps": [
+                                 "jquery"
+                             ]
+-                        },
+-                        "analytics": {
+-                            "deps": [
+-                                "jquery"
+-                            ]
+                         }
+                     }
+                 }
+@@ -368,7 +362,6 @@
+             "src": [
+                 "../apps/common/locale.js",
+                 "../apps/common/Gateway.js",
+-                "../apps/common/Analytics.js",
+                 "../apps/common/main/lib/mods/dropdown.js",
+                 "../apps/common/main/lib/mods/modal.js",
+                 "../apps/common/main/lib/mods/tooltip.js",
+diff --git a/build/visioeditor.json b/build/visioeditor.json
+index 5ab0e63a..facbd82a 100644
+--- a/build/visioeditor.json
++++ b/build/visioeditor.json
+@@ -46,7 +46,6 @@
+                         "notification": "common/main/lib/core/NotificationCenter",
+                         "keymaster": "common/main/lib/core/keymaster",
+                         "tip": "common/main/lib/util/Tip",
+-                        "analytics": "common/Analytics",
+                         "gateway": "common/Gateway",
+                         "locale": "common/locale",
+                         "irregularstack": "common/IrregularStack"
+@@ -92,11 +91,6 @@
+                             "deps": [
+                                 "jquery"
+                             ]
+-                        },
+-                        "analytics": {
+-                            "deps": [
+-                                "jquery"
+-                            ]
+                         }
+                     }
+                 }
+@@ -339,7 +333,6 @@
+             "src": [
+                 "../apps/common/locale.js",
+                 "../apps/common/Gateway.js",
+-                "../apps/common/Analytics.js",
+                 "../apps/common/main/lib/mods/dropdown.js",
+                 "../apps/common/main/lib/mods/modal.js",
+                 "../apps/common/main/lib/mods/tooltip.js",

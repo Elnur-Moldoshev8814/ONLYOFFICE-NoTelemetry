@@ -1,0 +1,11 @@
+{
+  "core": "ed63e94de814ff1d4ea28cddfaba6939bc9df9ed",
+  "desktop-apps": "332c1905a5361dd4139481827b7ad4f4a9facd85",
+  "desktop-sdk": "ae6cf2a039355183c512fc314f7a9bd1a05a6a11",
+  "dictionaries": "d3223bbb777883db66ac3cd249f71c6ebdc992c7",
+  "sdkjs": "9d2138866d929be32f1d107e8b5bfae36156e097",
+  "web-apps": "f79972a400c3a696490094961772d1f86fac1b82",
+  "build_tools": "5a1f4bf174a4c8fe927625d7aba02e6306552446",
+  "core-fonts": "7030c6681fb5bbed560675cb42422f91df15d5c9",
+  "document-templates": "c26e384b7690a2f35f4870824b8ae254819e332f"
+}

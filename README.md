@@ -1,0 +1,91 @@
+# ONLYOFFICE NoTelemetry · experimental desktop source build
+
+[English](#english) · [Русский](#russian)
+
+<a id="english"></a>
+
+## English
+
+This independent project modifies the desktop editor for Windows and Linux x64. It is separate from the [plugin collection](https://github.com/Elnur-Moldoshev8814/onlyoffice.github.io). **Source and installer scripts only. No finished native release has been validated.** Keep your existing editor until you have tested a new build on copies of your files.
+
+[DesktopEditors f05b3334](https://github.com/ONLYOFFICE/DesktopEditors/tree/f05b333402617733e8ed226c00fbfd53cfb1a1fe) is the baseline. [sources.json](sources.json) pins nine public repositories. [prepare.py](prepare.py) downloads those revisions and applies [six patches](patches). This avoids maintaining multiple copies of the upstream history. Downloads and third-party build dependencies require internet access. The upstream build may install system dependencies on Linux. Use an isolated build environment.
+
+### Runtime policy
+
+| Area | Changes |
+| --- | --- |
+| Editor diagnostics | Disable SDK client-log transport, timing message formatting and memory reporting. Remove analytics entries in six web build configurations. |
+| Desktop | Disable AI, add-ons, cloud navigation, update integration and external URL handling. Remove the marketplace, bundled plugins, provider manifests and update service from packaging. Disable profile plugin discovery. |
+| Network | Reject standard web requests in the embedded Chromium handler, suppress background network services and disable native file transfers. Linked remote images and online functions may stop working. |
+| Templates | Local document creation stays available. The installer defaults to offline. With online templates enabled, a manual click opens [the official catalog](https://templates.onlyoffice.com/) in the system browser. No automatic template iframe or startup probe. Download a template in the browser, then open the saved file locally. |
+
+A browser visit reveals normal web request data to that site. The optional catalog does not require unblocking the office executable. These changes do not constitute a system firewall or proof of zero traffic. Separate processes, libraries, crashes and OS services require independent testing. Existing firewall rules tied to another installation path do not cover a new copy. Install security fixes manually. macOS is outside the build targets.
+
+### Build and install
+
+Use a clean directory, Python 3.10+, Git and a current Node.js with npm. Review [upstream dependencies](https://github.com/ONLYOFFICE/build_tools/tree/5a1f4bf174a4c8fe927625d7aba02e6306552446) first. Upstream recommends 100 GB of disk space for Ubuntu. On Windows, use a short source path and a Visual Studio x64 Developer PowerShell with the C++ tools and Qt 5 MSVC x64. Adjust the example paths. The scripts are under development.
+
+```sh
+git clone https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry.git
+cd ONLYOFFICE-NoTelemetry
+```
+
+Ubuntu 24.04 x64
+
+```sh
+python3 build.py ~/oo-src
+python3 install.py ~/oo-src/build_tools/out/linux_64/onlyoffice/desktopeditors ~/Apps/OfficeLocal
+~/Apps/OfficeLocal/start-offline.sh
+```
+
+Windows x64
+
+```powershell
+python build.py F:\oo-src --qt F:\Qt\5.15.2 --vc "$env:VSINSTALLDIR\VC\Auxiliary\Build"
+python install.py F:\oo-src\build_tools\out\win_64\onlyoffice\DesktopEditors "$env:LOCALAPPDATA\OfficeLocal"
+& "$env:LOCALAPPDATA\OfficeLocal\DesktopEditors.exe"
+```
+
+The installer requires an already compiled folder. At the prompt press Enter for offline or type `y` for browser access to templates. For noninteractive installation append `--templates off` or `--templates on`. The destination must be new. No file associations, firewall changes, administrative installation, or removal of existing editors. Close all editor windows before testing a second build. Do not run upstream update commands on the patched checkout.
+
+### Verification
+
+- `python -m unittest -v` tests installer choices and rejection of incomplete packages using synthetic files.
+- `python verify_patches.py` checks patches against original source files downloaded from the pinned revisions. These two checks run on Windows and Linux in [Actions](https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry/actions). They do not compile the native editor.
+- `python prepare.py src` fetches and patches the sources without compiling. `python check_sources.py src` checks the changes and JavaScript syntax.
+- Before distribution, validate opening, editing, saving, PDF export, printing and template selection on both systems. Monitor outgoing traffic during startup and file operations. Test an offline computer separately.
+
+<a id="russian"></a>
+
+## Русский
+
+Независимая модификация настольного редактора для Windows и Linux x64. [Коллекция плагинов](https://github.com/Elnur-Moldoshev8814/onlyoffice.github.io) находится отдельно. **Здесь исходники правок и скрипт установки. Готовая сборка редактора пока не прошла проверку.** Сохраните установленный редактор и проверяйте новую сборку на копиях документов.
+
+Основа — [DesktopEditors f05b3334](https://github.com/ONLYOFFICE/DesktopEditors/tree/f05b333402617733e8ed226c00fbfd53cfb1a1fe). В [sources.json](sources.json) закреплены версии девяти публичных репозиториев. [prepare.py](prepare.py) скачивает их и применяет [шесть патчей](patches). Интернет нужен для получения исходников и зависимостей. На Linux инструменты сборки могут устанавливать системные пакеты. Рекомендуется отдельная среда сборки.
+
+### Изменения
+
+- Отключена передача клиентских журналов, формирование сообщений о времени операций и отчётов о памяти. Из шести конфигураций веб-интерфейса убраны ссылки на аналитику.
+- Отключены ИИ, дополнения, переходы в облака, автоматические обновления, обработка внешних ссылок и загрузка плагинов из профиля. Из упаковки исключены магазин, встроенные плагины, настройки облачных сервисов и служба обновлений.
+- Обработчик Chromium отклоняет обычные веб-запросы. Ограничены фоновые сетевые службы и передача файлов через встроенный сетевой модуль. Картинки по внешним ссылкам и онлайн-функции могут не работать.
+- Создание локальных документов доступно всегда. **Онлайн-шаблоны выключены по умолчанию.** При включении появляется кнопка для открытия [официального каталога](https://templates.onlyoffice.com/) в системном браузере. Скачайте шаблон в браузере и откройте локальный файл в редакторе. Фоновая проверка каталога и его автоматическая загрузка убраны.
+
+Сайт получает обычные данные браузерного запроса. Снимать сетевую блокировку с редактора для каталога не требуется. Изменения не гарантируют отсутствие любого трафика. Отдельной проверки требуют другие процессы, библиотеки, отчёты о сбоях и системные службы. Правила брандмауэра для старого пути не распространяются на новую копию. Устанавливайте исправления безопасности вручную. Сборка для macOS не предусмотрена.
+
+### Сборка и установка
+
+Команды для обеих систем приведены [выше](#build-and-install). Нужны чистая папка, Python 3.10+, Git, Node.js и npm. Ознакомьтесь с [зависимостями проекта](https://github.com/ONLYOFFICE/build_tools/tree/5a1f4bf174a4c8fe927625d7aba02e6306552446). Для Ubuntu разработчики рекомендуют 100 ГБ диска. В Windows используйте короткий путь, Developer PowerShell x64 от Visual Studio, инструменты C++ и Qt 5 MSVC x64. Подставьте свои пути.
+
+Сначала выполните `build.py`. Скрипту `install.py` нужна папка с уже скомпилированной программой. При установке нажмите Enter для автономного режима или введите `да` для каталога в браузере. Для установки без вопросов добавьте `--templates off` либо `--templates on`. Выберите новую папку. Установщик не удаляет старый редактор, не меняет ассоциации файлов и брандмауэр. Перед запуском новой сборки закройте старую. Не обновляйте исходники штатной командой upstream поверх патчей.
+
+### Проверки
+
+- `python -m unittest -v` проверяет оба режима установки и отказ при неполном наборе файлов на тестовых данных.
+- `python verify_patches.py` проверяет применение правок к оригинальным файлам. Оба теста запускаются в [Actions](https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry/actions) на Windows и Linux. Полная компиляция в них не входит.
+- `python prepare.py src` скачивает исходники и применяет правки без компиляции. `python check_sources.py src` проверяет правки и синтаксис JavaScript.
+- Перед распространением проверьте открытие, редактирование, сохранение, экспорт PDF, печать, доступ к шаблонам и сетевую активность на обеих ОС. Повторите проверку без интернета.
+
+## License / Лицензия
+
+[AGPL v3](LICENSE). Original project, author credits, third-party notices and trademark terms are described in [UPSTREAM.md](UPSTREAM.md) and the component repositories. This is an unofficial modification. Preserve legal notices and provide the corresponding sources when distributing builds.
+

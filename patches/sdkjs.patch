@@ -1,0 +1,76 @@
+diff --git a/common/docscoapi.js b/common/docscoapi.js
+index 7682874..6f3c1ed 100644
+--- a/common/docscoapi.js
++++ b/common/docscoapi.js
+@@ -231,9 +231,7 @@
+   };
+ 
+   CDocsCoApi.prototype.sendClientLog = function(level, msg) {
+-    if (this._CoAuthoringApi && this._onlineWork) {
+-      this._CoAuthoringApi.sendClientLog(level, msg);
+-    }
++    return; // Diagnostic transport disabled.
+   };
+ 
+   CDocsCoApi.prototype.askLock = function(arrayBlockId, callback) {
+@@ -1034,7 +1032,7 @@
+   };
+ 
+   DocsCoApi.prototype.sendClientLog = function(level, msg) {
+-    this._send({'type': 'clientLog', 'level': level, 'msg': msg});
++    return; // Diagnostic transport disabled.
+   };
+ 
+   DocsCoApi.prototype._applyPrebuffered = function () {
+diff --git a/common/editorscommon.js b/common/editorscommon.js
+index 46fc70c..b8eed82 100644
+--- a/common/editorscommon.js
++++ b/common/editorscommon.js
+@@ -15155,43 +15155,13 @@
+ 	}
+ 
+ 	function getMemoryInfo() {
+-		if(!(window.performance && window.performance.memory)) {
+-			return "";
+-		}
+-		//https://gist.github.com/oryanmoshe/6b3ecd895c8a5eb9ae4ec4554f687737#file-window-performance-memory-1-js
+-		return JSON.stringify(Object.getOwnPropertyNames(window.performance.memory.__proto__).reduce(function(acc,key) {
+-				if (key !== 'constructor')
+-					acc[key] = window.performance.memory[key];
+-				return acc;
+-			}, {})
+-		);
++		return "";
+ 	}
+-	function getClientInfoString(type, opt_time, opt_memory) {
+-		let res = type;
+-		if (opt_time >= 0) {
+-			res += ' time:' + Math.round(opt_time);
+-		}
+-		if (opt_memory) {
+-			res += ' memory:' + opt_memory;
+-		}
+-		return res;
++	function getClientInfoString() {
++		return "";
+ 	}
+ 	function sendClientLog(level, msg, api) {
+-		if (!api) {
+-			return;
+-		}
+-		if (level === "error") {
+-			// error logging must not abort the save: native console.error throws "param is not defined"
+-			try {
+-				console.error(msg);
+-			} catch (e) {
+-				console.log(msg);
+-			}
+-		}
+-		if (api.documentOpenOptions && api.documentOpenOptions["debug"]) {
+-			console.log("[speed]: "+ msg);
+-		}
+-		api.CoAuthoringApi.sendClientLog(level, msg);
++		return;
+ 	}
+ 
+ 	function getNativePrintRanges(sRanges, currentPageSrc, pagescount)

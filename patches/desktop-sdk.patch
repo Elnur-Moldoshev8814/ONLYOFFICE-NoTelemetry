@@ -1,0 +1,88 @@
+diff --git a/ChromiumBasedEditors/lib/src/applicationmanager_p.h b/ChromiumBasedEditors/lib/src/applicationmanager_p.h
+index 74a57c4..beb4eae 100644
+--- a/ChromiumBasedEditors/lib/src/applicationmanager_p.h
++++ b/ChromiumBasedEditors/lib/src/applicationmanager_p.h
+@@ -2146,11 +2146,8 @@ public:
+ 			}
+ 		}
+ 
+-		m_bDisableAI = false;
+-		std::map<std::string, std::string>::iterator pairDisableAI = _map->find("disable-ai");
+-		if (pairDisableAI != _map->end() && "1" == pairDisableAI->second)
++		m_bDisableAI = true;
+ 		{
+-			m_bDisableAI = true;
+ 			CPluginsManager::DisableAI();
+ 		}
+ 
+diff --git a/ChromiumBasedEditors/lib/src/cefview.cpp b/ChromiumBasedEditors/lib/src/cefview.cpp
+index 555dd6a..cbc8a5e 100644
+--- a/ChromiumBasedEditors/lib/src/cefview.cpp
++++ b/ChromiumBasedEditors/lib/src/cefview.cpp
+@@ -5293,6 +5293,21 @@ virtual bool OnPreKeyEvent(CefRefPtr<CefBrowser> browser,
+ 	return false;
+ }
+ 
++// Keep the editor local. The optional catalog opens in the system browser.
++#ifndef CEF_2623
++cef_return_value_t OnBeforeResourceLoad(CefRefPtr<CefBrowser> browser,
++        CefRefPtr<CefFrame> frame, CefRefPtr<CefRequest> request,
++        CefRefPtr<CefCallback> callback) OVERRIDE
++{
++    const auto url = request->GetURL().ToString();
++    const auto scheme = url.substr(0, url.find(':'));
++    if (scheme == "http" || scheme == "https" || scheme == "ftp" ||
++        scheme == "ws" || scheme == "wss" || scheme == "onlyoffice-proxy")
++        return RV_CANCEL;
++    return client::ClientHandler::OnBeforeResourceLoad(browser, frame, request, callback);
++}
++#endif
++
+ virtual CefRefPtr<CefResourceHandler> GetResourceHandler(
+ 		CefRefPtr<CefBrowser> browser,
+ 		CefRefPtr<CefFrame> frame,
+@@ -5300,15 +5315,6 @@ virtual CefRefPtr<CefResourceHandler> GetResourceHandler(
+ {
+ 	std::wstring url = request->GetURL().ToWString();
+ 
+-#ifdef CEF_SUPPORT_STREAMING_CORS_RESOURCE_HANDLER
+-	if (0 == url.find(L"onlyoffice-proxy://") && frame)
+-	{
+-		std::string urlFrame = frame->GetURL().ToString();
+-		if (0 == urlFrame.find("onlyoffice://"))
+-			return new StreamingCORSResourceHandler(request);
+-	}
+-#endif
+-
+ #ifdef USE_STREAM_RESOURCE_RECOVER_CORS
+ 	if (0 == url.find(L"ascdesktop://fonts"))
+ 	{
+diff --git a/ChromiumBasedEditors/lib/src/cefwrapper/client_app.h b/ChromiumBasedEditors/lib/src/cefwrapper/client_app.h
+index 5bea75f..0aef817 100644
+--- a/ChromiumBasedEditors/lib/src/cefwrapper/client_app.h
++++ b/ChromiumBasedEditors/lib/src/cefwrapper/client_app.h
+@@ -272,6 +272,11 @@ public:
+ 			command_line->AppendSwitch("--enable-color-correct-rendering");
+ 			command_line->AppendSwitchWithValue("--log-severity", "disable");
+ 			command_line->AppendSwitch("--disable-component-update");
++            command_line->AppendSwitch("--disable-background-networking");
++            command_line->AppendSwitch("--disable-breakpad");
++            command_line->AppendSwitch("--disable-sync");
++            command_line->AppendSwitch("--disable-domain-reliability");
++            command_line->AppendSwitchWithValue("--host-resolver-rules", "MAP * ~NOTFOUND");
+ 
+ #ifdef CEF_2623
+ 			command_line->AppendSwitch("--enable-experimental-web-platform-features");
+diff --git a/ChromiumBasedEditors/lib/src/plugins.h b/ChromiumBasedEditors/lib/src/plugins.h
+index 287442d..ec6870e 100644
+--- a/ChromiumBasedEditors/lib/src/plugins.h
++++ b/ChromiumBasedEditors/lib/src/plugins.h
+@@ -424,7 +424,7 @@ private:
+ 		if (m_sAddonsDirectory.empty())
+ 			m_sAddonsDirectory = m_strUserDirectory + L"/../addon/sdkjs-plugins";
+ 
+-		if (bIsSupportPlugins)
++		if (false) // Do not load bundled, profile or add-on plugins.
+ 		{
+ 			if (sDir.empty())
+ 			{

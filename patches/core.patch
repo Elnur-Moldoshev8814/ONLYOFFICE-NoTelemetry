@@ -1,5 +1,5 @@
 diff --git a/Common/Network/FileTransporter/src/FileTransporter_curl.cpp b/Common/Network/FileTransporter/src/FileTransporter_curl.cpp
-index e92203c3..cf170009 100644
+index e92203c3..61f7a243 100644
 --- a/Common/Network/FileTransporter/src/FileTransporter_curl.cpp
 +++ b/Common/Network/FileTransporter/src/FileTransporter_curl.cpp
 @@ -35,252 +35,35 @@
@@ -311,3 +311,16 @@ index 17acf461..e954e36d 100644
  
  				if (m_pInternal->m_func_onComplete)
  					m_pInternal->m_func_onComplete(hrResultAll);
+diff --git a/DesktopEditor/graphics/BaseThread.cpp b/DesktopEditor/graphics/BaseThread.cpp
+index 5b2ac602..d0abe7bc 100644
+--- a/DesktopEditor/graphics/BaseThread.cpp
++++ b/DesktopEditor/graphics/BaseThread.cpp
+@@ -148,7 +148,7 @@ namespace NSThreads
+ 	public:
+ 		__native_thread() : CThreadDescriptor()
+ 		{
+-			m_thread = NULL;
++			m_thread = pthread_t{};
+ 		}
+ 		virtual ~__native_thread()
+ 		{

@@ -31,13 +31,27 @@ jobs:
         libc: [glibc, musl]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ONLYOFFICE/core
+          ref: ed63e94de814ff1d4ea28cddfaba6939bc9df9ed
+          path: native-core
+          persist-credentials: false
+          sparse-checkout: |
+            Common/Network/FileTransporter
+            DesktopEditor/common
+            DesktopEditor/graphics
+            DesktopEditor/xml/include
+      - run: git -C native-core apply "$PWD/patches/core.patch"
       - name: Check installer and loader with Void Linux
         run: |
           set -o pipefail
           docker run --rm -v "$PWD:/src:ro" -w /src ghcr.io/void-linux/void-${{ matrix.libc }}:latest sh -ec '
             xbps-install -Suy xbps
-            xbps-install -Sy python3
+            xbps-install -Sy python3 base-devel
             python3 -B -m unittest -v
+            sh void-linux/compile.sh /src/native-core /tmp/check-transfer
+            timeout 20 /tmp/check-transfer
           ' 2>&1 | tee void.log || {
             tail -18 void.log | while read -r line; do echo "::error::$line"; done
             exit 1

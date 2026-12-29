@@ -48,10 +48,13 @@ jobs:
           set -o pipefail
           docker run --rm -v "$PWD:/src:ro" -w /src ghcr.io/void-linux/void-${{ matrix.libc }}:latest sh -ec '
             xbps-install -Suy xbps
-            xbps-install -Sy python3 base-devel
+            xbps-install -Sy python3 base-devel strace
             python3 -B -m unittest -v
             sh void-linux/compile.sh /src/native-core /tmp/check-transfer
-            timeout 20 /tmp/check-transfer
+            timeout 20 strace -f -qq -e trace=network,execve,execveat -o /tmp/transfer.trace /tmp/check-transfer
+            cat /tmp/transfer.trace
+            test "$(wc -l < /tmp/transfer.trace)" -eq 1
+            grep -F "execve(\"/tmp/check-transfer\"" /tmp/transfer.trace
             if [ "$(xbps-uhelper arch)" = x86_64 ]; then
               python3 -B void-linux/check_package.py
             fi

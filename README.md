@@ -16,7 +16,9 @@ This independent project modifies the desktop editor for Windows and Linux x64. 
 
 Extract the entire archive to a short local path. Run `Install.exe` alongside the `editor` directory. The unsigned installer includes Python. Select a new installation folder (default `%LOCALAPPDATA%\Programs\OfficeLocal`). Leave **Online templates** unchecked to stay offline. Launch `DesktopEditors.exe` in the installed directory. Keep Microsoft Visual C++ x64 runtime libraries available. Do not run this build from the ZIP. Installation does not register file types or shortcuts. Settings use a separate OfficeLocal profile. To remove this copy, close it and remove only its installation folder. Keep your profile if it contains recovery files.
 
-On one Windows x64 system the installer window opened, a separate offline installation launched, a test DOCX opened and the converter passed TXT to DOCX and DOCX, XLSX and PPTX to PDF. Run `python smoke.py INSTALLED_FOLDER` in the source directory to repeat the converter checks. No TCP connection was observed in short startup and DOCX-opening samples. This does not cover transient traffic, UDP, DNS, operating system processes or all workflows. Saving from the graphical editor and printing remain unverified.
+On Windows x64, launch `DesktopEditors.exe`. The internal `editors.exe` depends on paths set by the launcher. We entered a mixed Cyrillic and Latin sentence, saved using Ctrl+S, compared the DOCX XML with the original sentence, closed the tab and verified the text after reopening. Ctrl+P with Microsoft Print to PDF produced one page. The rendered text matched visually, but pypdf could not extract searchable text. A physical printer was not tested. The independent converter checks are available via `python smoke.py INSTALLED_FOLDER`.
+
+During 228 seconds of opening, editing, saving, printing and reopening, 796 process-filtered netstat samples showed no TCP or UDP entries for this test installation. Sampling started after startup. It can miss short connections, DNS handled by other processes and background OS traffic. This is not a guarantee of zero telemetry. The published preview predates the latest Linux patches and the fix to the Russian console installer prompt. The graphical checkbox works independently.
 
 ### Runtime policy
 
@@ -62,7 +64,13 @@ The installer requires an already compiled folder. At the prompt press Enter for
 
 Target **Void glibc**. Build on Ubuntu and transfer the extracted Linux package with its executable permissions intact, or extract the tar.gz on Void. The Ubuntu build automation uses apt and should not run directly on Void. Use Python 3 and `python3 install.py ./editor "$HOME/Apps/OfficeLocal"`. Launch with `"$HOME/Apps/OfficeLocal/start-offline.sh"` from a graphical session. Install only a trusted local build. The installer uses `ld-linux-x86-64.so.2 --list` to check the executables, Qt XCB plugin and CEF if present. Resolve any reported missing libraries with XBPS. This does not verify graphical startup or all dynamically loaded plugins.
 
-A glibc editor is not a native musl package. For Void musl see the [Void handbook on glibc environments](https://docs.voidlinux.org/installation/musl.html). Tests use [Void containers](https://github.com/void-linux/void-containers) to check installer logic, a system executable on glibc and the refusal on musl. Full desktop testing is pending.
+The [Void CI job](.github/workflows/check.yml) compiles the patched C++ file transfer worker, thread monitor and synchronization primitives from pinned ONLYOFFICE sources using the native compiler in [Void glibc and musl containers](https://github.com/void-linux/void-containers). Linux uses a local failure backend instead of calling external transfer tools. The test checks rejection of downloads, file uploads and data uploads plus one error callback per operation. File removal is replaced by an abort in the test only.
+
+The desktop still needs compatible CEF, Qt and converter libraries. A glibc binary cannot run directly on musl. See the [Void handbook](https://docs.voidlinux.org/installation/musl.html). No complete Linux desktop package is published.
+
+#### Experimental XBPS packaging
+
+On Void x86_64 glibc, run `python3 void-linux/package.py COMPILED_FOLDER NEW_REPO --templates off` to create an indexed local repository from a trusted compiled tree. Use `on` to build with the catalog. Choose one variant before installation. Both have the same package name. The script needs Python 3, XBPS and the runtime dependencies on the build machine. It checks shared libraries on that machine and does not resolve every target dependency. Use a disposable Void environment for testing. The package adds `office-local` and a desktop entry. CI installs and removes both variants with a synthetic payload and the real native test binary. It does not start the full GUI.
 
 ### Media modules
 
@@ -93,7 +101,9 @@ After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` o
 
 Полностью распакуйте архив в короткий локальный путь. Запустите `Install.exe` рядом с папкой `editor`. Установщик без цифровой подписи, Python встроен. Выберите новую папку (по умолчанию `%LOCALAPPDATA%\Programs\OfficeLocal`). Для автономной работы оставьте **Онлайн-шаблоны** выключенными. Откройте `DesktopEditors.exe` в папке установленной программы. Нужны библиотеки Microsoft Visual C++ x64. Из самого ZIP программу запускать нельзя. Установщик не регистрирует типы файлов и не создаёт ярлыков. Настройки сохраняются в отдельном профиле OfficeLocal. Для удаления закройте программу и удалите только папку установки. Сохраните профиль, если в нём есть файлы для восстановления.
 
-На одном компьютере с Windows x64 открылись окно установщика, отдельно установленный автономный редактор и тестовый DOCX. Конвертер преобразовал TXT в DOCX, а также DOCX, XLSX и PPTX в PDF. Для повтора проверки в папке исходников выполните `python smoke.py ПАПКА_УСТАНОВКИ`. Во время кратких проверок запуска и открытия DOCX соединений TCP у редактора не замечено. Проверка не охватывает короткие соединения, UDP, DNS, системные процессы и все сценарии работы. Сохранение из графического редактора и печать пока не проверены.
+В Windows x64 запускайте `DesktopEditors.exe`. Внутреннему файлу `editors.exe` нужны пути, которые задаёт программа запуска. В документ ввели строку с кириллицей и латиницей, сохранили через Ctrl+S, сверили XML внутри DOCX, закрыли вкладку и проверили текст после повторного открытия. По Ctrl+P через Microsoft Print to PDF получилась одна страница. При отрисовке текст визуально совпал, но pypdf не смог извлечь его для поиска. Физический принтер не проверяли. Отдельные тесты конвертера запускаются командой `python smoke.py ПАПКА_УСТАНОВКИ`.
+
+За 228 секунд открытия, редактирования, сохранения, печати и повторного открытия в 796 замерах netstat не обнаружено записей TCP и UDP у процессов тестовой установки. Замеры начали после запуска. Они могут пропустить короткие соединения, DNS через другие процессы и фоновый системный трафик. Это не гарантирует полного отсутствия телеметрии. Опубликованная предварительная сборка вышла до последних правок Linux и исправления русской подсказки консольного установщика. Флажок графического установщика работает независимо.
 
 ### Изменения
 
@@ -116,7 +126,13 @@ After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` o
 
 Целевая система — **Void glibc**. Соберите редактор в Ubuntu и перенесите файлы с правами на исполнение или распакуйте tar.gz на Void. Скрипт сборки для Ubuntu использует apt, на Void его напрямую запускать не следует. Для установки нужен Python 3 и команда `python3 install.py ./editor "$HOME/Apps/OfficeLocal"`. В графическом сеансе запустите `"$HOME/Apps/OfficeLocal/start-offline.sh"`. Используйте только доверенную сборку. С помощью `ld-linux-x86-64.so.2 --list` установщик проверяет исполняемые файлы, плагин Qt XCB и CEF при наличии. Если не хватает библиотек, установите их через XBPS. Проверка не охватывает запуск графического интерфейса и все динамически загружаемые плагины.
 
-Сборка glibc не предназначена для прямого запуска в musl. Для Void musl см. [руководство Void по окружению glibc](https://docs.voidlinux.org/installation/musl.html). В [контейнерах Void](https://github.com/void-linux/void-containers) проверяются логика установки, системный исполняемый файл в glibc и отказ установки в musl. Полноценный запуск редактора ещё предстоит проверить.
+[Проверка Void](.github/workflows/check.yml) компилирует изменённый модуль передачи файлов C++, монитор потоков и примитивы синхронизации из закреплённых исходников ONLYOFFICE системным компилятором в [контейнерах Void glibc и musl](https://github.com/void-linux/void-containers). В Linux вместо вызова внешних программ передача сразу завершается ошибкой. Тест проверяет отказ скачивания, отправки файлов и данных, а также один вызов обработчика ошибки для каждой операции. Только в тесте попытка удаления файла вызывает аварийное завершение.
+
+Для всей программы ещё нужны совместимые библиотеки CEF, Qt и конвертера. Исполняемый файл glibc нельзя напрямую запустить на musl. См. [руководство Void](https://docs.voidlinux.org/installation/musl.html). Полноценный пакет редактора для Linux пока не опубликован.
+
+#### Экспериментальная упаковка XBPS
+
+В Void x86_64 glibc команда `python3 void-linux/package.py ПАПКА_СБОРКИ НОВЫЙ_РЕПОЗИТОРИЙ --templates off` создаёт индексированный локальный репозиторий из доверенной сборки. Для каталога выберите `on`. Вариант выбирают перед установкой, имя пакета у обоих одинаковое. Нужны Python 3, XBPS и библиотеки на машине сборки. Скрипт проверяет библиотеки на этой машине, но не определяет все зависимости целевой системы. Для тестов используйте отдельное окружение Void. Пакет добавляет команду `office-local` и пункт меню. В CI проверяются установка и удаление обоих вариантов на искусственном наборе файлов с настоящим тестовым двоичным файлом. Полный графический редактор в CI не запускается.
 
 ### Мультимедиа
 

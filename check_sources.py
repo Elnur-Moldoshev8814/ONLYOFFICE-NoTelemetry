@@ -53,4 +53,7 @@ handler = native[start:native.index("return true;", start)]
 require('QFile::exists(QCoreApplication::applicationDirPath() + "/online-templates.enabled")' in handler
         and 'QDesktopServices::openUrl(QUrl("https://templates.onlyoffice.com/"))' in handler,
         "native template opt-in")
+backend = source("core/Common/Network/FileTransporter/src/FileTransporter_curl.cpp")
+require("class COfflineTransport" in backend and "transport_external.h" not in backend
+        and "curl_easy_perform" not in backend, "Linux transfer backend")
 print("Source checks passed")

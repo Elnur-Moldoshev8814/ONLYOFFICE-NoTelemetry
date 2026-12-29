@@ -12,6 +12,8 @@ This independent project modifies the desktop editor for Windows and Linux x64. 
 
 ### Windows ZIP
 
+[Download Windows x64 preview (828 MB)](https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry/releases/download/v10.0.0-local.1/OfficeLocal-windows-x64.zip) · [SHA-256](https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry/releases/download/v10.0.0-local.1/OfficeLocal-windows-x64.zip.sha256)
+
 Extract the entire archive to a short local path. Run `Install.exe` alongside the `editor` directory. The unsigned installer includes Python. Select a new installation folder (default `%LOCALAPPDATA%\Programs\OfficeLocal`). Leave **Online templates** unchecked to stay offline. Launch `DesktopEditors.exe` in the installed directory. Keep Microsoft Visual C++ x64 runtime libraries available. Do not run this build from the ZIP. Installation does not register file types or shortcuts. Settings use a separate OfficeLocal profile. To remove this copy, close it and remove only its installation folder. Keep your profile if it contains recovery files.
 
 On one Windows x64 system the installer window opened, a separate offline installation launched, a test DOCX opened and the converter passed TXT to DOCX and DOCX, XLSX and PPTX to PDF. Run `python smoke.py INSTALLED_FOLDER` in the source directory to repeat the converter checks. No TCP connection was observed in short startup and DOCX-opening samples. This does not cover transient traffic, UDP, DNS, operating system processes or all workflows. Saving from the graphical editor and printing remain unverified.
@@ -86,6 +88,8 @@ After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` o
 Основа — [DesktopEditors f05b3334](https://github.com/ONLYOFFICE/DesktopEditors/tree/f05b333402617733e8ed226c00fbfd53cfb1a1fe). В [sources.json](sources.json) закреплены версии девяти публичных репозиториев. [prepare.py](prepare.py) скачивает их и применяет [шесть патчей](patches). Интернет нужен для получения исходников и зависимостей. На Linux инструменты сборки могут устанавливать системные пакеты. Рекомендуется отдельная среда сборки.
 
 ### ZIP для Windows
+
+[Скачать предварительную сборку Windows x64 (828 МБ)](https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry/releases/download/v10.0.0-local.1/OfficeLocal-windows-x64.zip) · [SHA-256](https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry/releases/download/v10.0.0-local.1/OfficeLocal-windows-x64.zip.sha256)
 
 Полностью распакуйте архив в короткий локальный путь. Запустите `Install.exe` рядом с папкой `editor`. Установщик без цифровой подписи, Python встроен. Выберите новую папку (по умолчанию `%LOCALAPPDATA%\Programs\OfficeLocal`). Для автономной работы оставьте **Онлайн-шаблоны** выключенными. Откройте `DesktopEditors.exe` в папке установленной программы. Нужны библиотеки Microsoft Visual C++ x64. Из самого ZIP программу запускать нельзя. Установщик не регистрирует типы файлов и не создаёт ярлыков. Настройки сохраняются в отдельном профиле OfficeLocal. Для удаления закройте программу и удалите только папку установки. Сохраните профиль, если в нём есть файлы для восстановления.
 

@@ -53,7 +53,7 @@ The installer requires an already compiled folder. At the prompt press Enter for
 ### Verification
 
 - `python -m unittest -v` tests installer choices and rejection of incomplete packages using synthetic files.
-- `python verify_patches.py` checks patches against original source files downloaded from the pinned revisions. These two checks run on Windows and Linux in [Actions](https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry/actions). They do not compile the native editor.
+- `python verify_patches.py` checks patches against original source files downloaded from the pinned revisions. These two checks run on Windows and Linux in [Actions](https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry/actions). CI also builds the patched start page and checks both template modes in Chrome with a simulated native bridge. It fails on unexpected page requests or an automatic catalog command. It does not compile the full native editor.
 - `python prepare.py src` fetches and patches the sources without compiling. `python check_sources.py src` checks the changes and JavaScript syntax.
 - Before distribution, validate opening, editing, saving, PDF export, printing and template selection on both systems. Monitor outgoing traffic during startup and file operations. Test an offline computer separately.
 
@@ -85,7 +85,7 @@ The installer requires an already compiled folder. At the prompt press Enter for
 ### Проверки
 
 - `python -m unittest -v` проверяет оба режима установки и отказ при неполном наборе файлов на тестовых данных.
-- `python verify_patches.py` проверяет применение правок к оригинальным файлам. Оба теста запускаются в [Actions](https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry/actions) на Windows и Linux. Полная компиляция в них не входит.
+- `python verify_patches.py` проверяет применение правок к оригинальным файлам. Оба теста запускаются в [Actions](https://github.com/Elnur-Moldoshev8814/ONLYOFFICE-NoTelemetry/actions) на Windows и Linux. Кроме того, CI собирает стартовую страницу и проверяет оба режима в Chrome с имитацией связи с редактором. Неожиданные сетевые запросы страницы и автоматическое открытие каталога вызывают ошибку теста. Полная компиляция редактора в проверки не входит.
 - `python prepare.py src` скачивает исходники и применяет правки без компиляции. `python check_sources.py src` проверяет правки и синтаксис JavaScript.
 - Перед распространением проверьте открытие, редактирование, сохранение, экспорт PDF, печать, доступ к шаблонам и сетевую активность на обеих ОС. Повторите проверку без интернета.
 

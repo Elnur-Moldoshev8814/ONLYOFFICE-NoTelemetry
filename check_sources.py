@@ -42,4 +42,15 @@ for token in ("<iframe", "fetch(", "https://", "http://"):
 require('command("open:template", "external")' in panel, "catalog command")
 for token in ('path: "/clouds', 'path: "/ai', 'initAiPanel();', 'initPortals();'):
     require(token not in source(ui + "app.jsx"), token)
+pri = source("desktop-sdk/ChromiumBasedEditors/lib/ascdocumentscore.pri")
+require("CONFIG += disable_addon_mode" in pri and "DEFINES += USE_ADDON_MODE" not in pri, "SDK add-on mode")
+bootstrap = source("build_tools/make.py")
+for token in ("URL_WEBAPPS_HELP", "DESKTOP_URL_UPDATES_", '"updmodule"'):
+    require(token not in bootstrap, token)
+native = source("desktop-apps/win-linux/src/cascapplicationmanagerwrapper.cpp")
+start = native.index('pData->get_Param() == L"external"')
+handler = native[start:native.index("return true;", start)]
+require('QFile::exists(QCoreApplication::applicationDirPath() + "/online-templates.enabled")' in handler
+        and 'QDesktopServices::openUrl(QUrl("https://templates.onlyoffice.com/"))' in handler,
+        "native template opt-in")
 print("Source checks passed")

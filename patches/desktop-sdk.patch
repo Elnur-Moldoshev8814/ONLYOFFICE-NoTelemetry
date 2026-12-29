@@ -1,3 +1,16 @@
+diff --git a/ChromiumBasedEditors/lib/ascdocumentscore.pri b/ChromiumBasedEditors/lib/ascdocumentscore.pri
+index e510756..e6a20e1 100644
+--- a/ChromiumBasedEditors/lib/ascdocumentscore.pri
++++ b/ChromiumBasedEditors/lib/ascdocumentscore.pri
+@@ -12,7 +12,7 @@ CONFIG += plugin
+ !disable_protection:DEFINES += FEATURE_ENABLE_PROTECT
+ !disable_signatures:DEFINES += FEATURE_ENABLE_SIGNATURE
+ 
+-!disable_addon_mode:DEFINES += USE_ADDON_MODE
++CONFIG += disable_addon_mode
+ 
+ CORE_ROOT_DIR = $$PWD/../../../core
+ include($$CORE_ROOT_DIR/Common/base.pri)
 diff --git a/ChromiumBasedEditors/lib/src/applicationmanager_p.h b/ChromiumBasedEditors/lib/src/applicationmanager_p.h
 index 74a57c4..beb4eae 100644
 --- a/ChromiumBasedEditors/lib/src/applicationmanager_p.h

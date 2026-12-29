@@ -22,6 +22,11 @@ class InstallTests(unittest.TestCase):
         self.runtime = patch("linux_runtime.check_linux")
         self.runtime.start()
         self.addCleanup(self.runtime.stop)
+        for module in ("plugins/access/libhttp_plugin.dll", "plugins/access/libfilesystem_plugin.dll",
+                       "plugins/misc/libaudioscrobbler_plugin.dll", "vlc/plugins/access/libftp_plugin.so",
+                       "vlc/plugins/services_discovery/libupnp_plugin.so", "plugins/plugins.dat"):
+            (self.src / module).parent.mkdir(exist_ok=True, parents=True)
+            (self.src / module).touch()
         self.page = self.src / "index.html"
         self.page.write_text('<head></head><script>/* office-templates */</script>', encoding="utf8")
 
@@ -34,6 +39,8 @@ class InstallTests(unittest.TestCase):
             names = archive.namelist() if os.name == "nt" else archive.getnames()
             self.assertTrue({"setup.py", "install.py", "editor/index.html"}.issubset(names))
             self.assertNotIn("editor/online-templates.enabled", names)
+            self.assertIn("editor/plugins/access/libfilesystem_plugin.dll", names)
+            self.assertFalse(any("plugin" in n and "." in n and "filesystem" not in n for n in names))
         with self.assertRaises(FileExistsError):
             bundle(self.src, self.root)
 
@@ -44,6 +51,9 @@ class InstallTests(unittest.TestCase):
             html = (dst / "index.html").read_text("utf8")
             self.assertIn('content="online"' if online else 'content="offline"', html)
             self.assertEqual((dst / "online-templates.enabled").exists(), online)
+            self.assertTrue((dst / "plugins/access/libfilesystem_plugin.dll").exists())
+            self.assertFalse((dst / "plugins/misc/libaudioscrobbler_plugin.dll").exists())
+            self.assertFalse((dst / "vlc/plugins/access/libftp_plugin.so").exists())
             self.assertNotIn("<meta", self.page.read_text("utf8"))
             with self.assertRaises(ValueError):
                 install(self.src, dst, not online)

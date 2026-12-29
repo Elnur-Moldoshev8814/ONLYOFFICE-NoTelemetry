@@ -5,7 +5,7 @@ import os
 import tarfile
 import zipfile
 
-from install import validate
+from install import omit, validate
 
 HERE = Path(__file__).resolve().parent
 
@@ -36,11 +36,17 @@ def bundle(folder, out):
                     z.write(path, name)
                     if path.is_dir():
                         for child in path.rglob("*"):
-                            z.write(child, Path(name) / child.relative_to(path))
+                            if not omit(child.relative_to(path)):
+                                z.write(child, Path(name) / child.relative_to(path))
         else:
             with tarfile.open(fileobj=stream, mode="w:gz", compresslevel=3) as tar:
                 for path, name in files:
-                    tar.add(path, arcname=name)
+                    def filter_entry(info):
+                        item = Path(info.name)
+                        if item.parts[0] == "editor" and omit(item.relative_to("editor")):
+                            return None
+                        return info
+                    tar.add(path, arcname=name, filter=filter_entry)
     temp.rename(archive)
     return archive
 

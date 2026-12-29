@@ -56,6 +56,10 @@ Target **Void glibc**. Build on Ubuntu and transfer the extracted Linux package 
 
 A glibc editor is not a native musl package. For Void musl see the [Void handbook on glibc environments](https://docs.voidlinux.org/installation/musl.html). Tests use [Void containers](https://github.com/void-linux/void-containers) to check installer logic, a system executable on glibc and the refusal on musl. Full desktop testing is pending.
 
+### Media modules
+
+The installer and packager filter the raw build. They exclude Qt bearer discovery and VLC network access, device discovery, scrobbling, fingerprinting, control, capture and logging modules. The local filesystem input remains. Some media functions may be unavailable. Run the installed copy, not the unfiltered build directory.
+
 ### Packaging
 
 After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` on the target OS. Extract the resulting ZIP (Windows) or tar.gz (Linux) and run `python setup.py` from the extracted directory. Python with Tk is required. The bundled installer detects the `editor` folder. No network access is needed during installation. The Windows build targets the V8 library with four parallel jobs by default. Set `OFFICE_JOBS` to change this limit. The build itself downloads dependencies.
@@ -97,6 +101,10 @@ After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` o
 Целевая система — **Void glibc**. Соберите редактор в Ubuntu и перенесите файлы с правами на исполнение или распакуйте tar.gz на Void. Скрипт сборки для Ubuntu использует apt, на Void его напрямую запускать не следует. Для установки нужен Python 3 и команда `python3 install.py ./editor "$HOME/Apps/OfficeLocal"`. В графическом сеансе запустите `"$HOME/Apps/OfficeLocal/start-offline.sh"`. Используйте только доверенную сборку. С помощью `ld-linux-x86-64.so.2 --list` установщик проверяет исполняемые файлы, плагин Qt XCB и CEF при наличии. Если не хватает библиотек, установите их через XBPS. Проверка не охватывает запуск графического интерфейса и все динамически загружаемые плагины.
 
 Сборка glibc не предназначена для прямого запуска в musl. Для Void musl см. [руководство Void по окружению glibc](https://docs.voidlinux.org/installation/musl.html). В [контейнерах Void](https://github.com/void-linux/void-containers) проверяются логика установки, системный исполняемый файл в glibc и отказ установки в musl. Полноценный запуск редактора ещё предстоит проверить.
+
+### Мультимедиа
+
+Установщик и упаковщик исключают из исходной сборки обнаружение сети Qt и модули VLC для сетевого доступа, поиска устройств, передачи истории прослушивания, распознавания аудио, управления, захвата и ведения журналов. Чтение локальных файлов сохранено. Часть мультимедийных функций может быть недоступна. Запускайте установленную копию. Папка до упаковки ещё содержит эти модули.
 
 ### Упаковка
 

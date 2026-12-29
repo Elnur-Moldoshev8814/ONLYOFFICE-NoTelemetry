@@ -14,6 +14,33 @@ def configure_page(html, online):
     return html.replace("<head>", "<head>\n    " + tag, 1)
 
 
+def omit(path):
+    """Allow local VLC playback without discovery, tracking, URL or capture modules."""
+    parts = path.parts
+    if parts[:1] == ("bearer",):
+        return True
+    if parts[:1] == ("plugins",):
+        parts = parts[1:]
+    elif parts[:2] == ("vlc", "plugins"):
+        parts = parts[2:]
+    else:
+        return False
+    if not parts:
+        return False
+    if parts[0] in {"plugins.dat", "services_discovery", "access_output", "stream_out",
+                    "logger", "keystore", "lua", "meta_engine", "control", "misc",
+                    "stream_extractor", "renderer_discovery"}:
+        return True
+    if len(parts) < 2:
+        return False
+    module = parts[-1].split("_plugin.")[0]
+    if parts[0] == "access":
+        return module not in {"libfilesystem", "libaccess_imem", "libattachment", "libimem",
+                              "libaccess_concat", "libidummy", "libtimecode"}
+    return module in {"libadaptive", "libhds", "liblive555", "liblua", "libpodcast",
+                      "libaudioscrobbler", "libnetsync", "libfingerprinter", "libchromecast"}
+
+
 def validate(source):
     windows = os.name == "nt"
     suffix = ".exe" if windows else ""
@@ -50,7 +77,10 @@ def install(source, destination, online):
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         root = Path(tmp) / "office"
-        shutil.copytree(source, root, symlinks=True)
+        def skip(directory, names):
+            base = Path(directory).relative_to(source)
+            return [name for name in names if omit(base / name)]
+        shutil.copytree(source, root, symlinks=True, ignore=skip)
         if (root / "index.html").is_symlink():
             raise ValueError("Invalid start page")
         (root / "index.html").write_text(page, encoding="utf-8")
@@ -75,6 +105,6 @@ if __name__ == "__main__":
     mode = args.templates
     if mode is None:
         print("Online templates open in your browser only after a click.")
-        print("Онлайн-шаблоны открываются в браузере только по нажатию.")
-        mode = "on" if input("Enable / Включить? [y/N] ").strip().lower() in {"y", "yes", "д", "да"} else "off"
+        print("РћРЅР»Р°Р№РЅ-С€Р°Р±Р»РѕРЅС‹ РѕС‚РєСЂС‹РІР°СЋС‚СЃСЏ РІ Р±СЂР°СѓР·РµСЂРµ С‚РѕР»СЊРєРѕ РїРѕ РЅР°Р¶Р°С‚РёСЋ.")
+        mode = "on" if input("Enable / Р’РєР»СЋС‡РёС‚СЊ? [y/N] ").strip().lower() in {"y", "yes", "Рґ", "РґР°"} else "off"
     print(install(args.source, args.destination, mode == "on"))

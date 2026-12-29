@@ -21,6 +21,18 @@ class InstallTests(unittest.TestCase):
         self.page = self.src / "index.html"
         self.page.write_text('<head></head><script>/* office-templates */</script>', encoding="utf8")
 
+    def test_archive(self):
+        from bundle import bundle
+        import tarfile
+        import zipfile
+        artifact = bundle(self.src, self.root)
+        with (zipfile.ZipFile(artifact) if os.name == "nt" else tarfile.open(artifact)) as archive:
+            names = archive.namelist() if os.name == "nt" else archive.getnames()
+            self.assertTrue({"setup.py", "install.py", "editor/index.html"}.issubset(names))
+            self.assertNotIn("editor/online-templates.enabled", names)
+        with self.assertRaises(FileExistsError):
+            bundle(self.src, self.root)
+
     def test_both_modes(self):
         for online in (False, True):
             dst = self.root / str(online)
@@ -31,6 +43,23 @@ class InstallTests(unittest.TestCase):
             self.assertNotIn("<meta", self.page.read_text("utf8"))
             with self.assertRaises(ValueError):
                 install(self.src, dst, not online)
+
+    def test_reject_embedded_plugin(self):
+        config = self.src / "editors/sdkjs-plugins/store/ai/config.json"
+        config.parent.mkdir(parents=True)
+        config.touch()
+        with self.assertRaises(ValueError):
+            install(self.src, self.root / "dst", False)
+
+    def test_reject_empty_assets(self):
+        (self.src / "editors/web-apps/local.js").unlink()
+        with self.assertRaises(ValueError):
+            install(self.src, self.root / "dst", True)
+
+    def test_reject_preset_mode(self):
+        self.page.write_text('<head><meta name="office-templates" content="online"></head>', encoding="utf8")
+        with self.assertRaises(ValueError):
+            install(self.src, self.root / "dst", False)
 
     def test_reject_unpatched_build(self):
         self.page.write_text("<head></head>", encoding="utf8")

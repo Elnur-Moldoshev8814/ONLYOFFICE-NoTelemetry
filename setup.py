@@ -12,13 +12,16 @@ def main():
     win = os.name == "nt"
     dist = "win_64/onlyoffice/DesktopEditors" if win else "linux_64/onlyoffice/desktopeditors"
     home = Path(__file__).resolve().parent
+    payload = home / "editor"
+    if not payload.is_dir():
+        payload = home / "src/build_tools/out" / dist
     app = tk.Tk()
     app.title("Office Local · Установка")
     frame = ttk.Frame(app, padding=22)
     frame.grid(sticky="nsew")
     app.columnconfigure(0, weight=1)
     frame.columnconfigure(0, weight=1)
-    src = tk.StringVar(value=str(home / "src/build_tools/out" / dist))
+    src = tk.StringVar(value=str(payload))
     dst = tk.StringVar(value=str((Path(os.environ["LOCALAPPDATA"]) if win else Path.home() / "Apps") / "OfficeLocal"))
     templates = tk.BooleanVar(value=False)
     status = tk.StringVar()

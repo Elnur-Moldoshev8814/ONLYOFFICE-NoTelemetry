@@ -14,11 +14,7 @@ def configure_page(html, online):
     return html.replace("<head>", "<head>\n    " + tag, 1)
 
 
-def install(source, destination, online):
-    source = source.resolve(strict=True)
-    destination = destination.resolve()
-    if destination.exists() or destination.is_relative_to(source):
-        raise ValueError("Choose a new directory outside the source tree.")
+def validate(source):
     windows = os.name == "nt"
     suffix = ".exe" if windows else ""
     required = [name + suffix for name in ("DesktopEditors", "editors_helper", "converter/x2t")]
@@ -28,13 +24,26 @@ def install(source, destination, online):
         if not (source / file).is_file():
             raise ValueError(f"Missing {file}. Provide a compiled Desktop Editors folder.")
     for subdir in ["editors/sdkjs", "editors/web-apps"]:
-        if not (source / subdir).is_dir():
+        if not (source / subdir).is_dir() or not any((source / subdir).rglob("*.js")):
             raise ValueError(f"Missing {subdir}")
-    for pattern in ["updatesvc.exe", "addon.html", "providers/*/config.json",
-                    "editors/sdkjs-plugins/*/config.json", "online-templates.enabled"]:
+    for pattern in ["updatesvc.exe", "addon.html", "providers/**/config.json",
+                    "editors/sdkjs-plugins/**/config.json", "online-templates.enabled"]:
         if any(source.glob(pattern)):
             raise ValueError(f"Unexpected component {pattern}. Use a clean build.")
-    page = configure_page((source / "index.html").read_text("utf-8"), online)
+    html = (source / "index.html").read_text("utf-8")
+    if '<meta name="office-templates"' in html:
+        raise ValueError("Use the original build without a preset catalog mode.")
+    configure_page(html, False)
+    return html
+
+
+def install(source, destination, online):
+    source = source.resolve(strict=True)
+    destination = destination.resolve()
+    if destination.exists() or destination.is_relative_to(source):
+        raise ValueError("Choose a new directory outside the source tree.")
+    windows = os.name == "nt"
+    page = configure_page(validate(source), online)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
         root = Path(tmp) / "office"

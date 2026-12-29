@@ -46,9 +46,13 @@ python install.py F:\oo-src\build_tools\out\win_64\onlyoffice\DesktopEditors "$e
 & "$env:LOCALAPPDATA\OfficeLocal\DesktopEditors.exe"
 ```
 
-For a graphical installer after compilation, run §python setup.py§ (§python3 setup.py§ on Ubuntu with §python3-tk§). Select the compiled folder and a new destination. Leave **Online templates** unchecked for offline use.
+For a graphical installer after compilation, run `python setup.py` (`python3 setup.py` on Ubuntu with `python3-tk`). Select the compiled folder and a new destination. Leave **Online templates** unchecked for offline use.
 
 The installer requires an already compiled folder. At the prompt press Enter for offline or type `y` for browser access to templates. For noninteractive installation append `--templates off` or `--templates on`. The destination must be new. No file associations, firewall changes, administrative installation, or removal of existing editors. Close all editor windows before testing a second build. Do not run upstream update commands on the patched checkout.
+
+### Packaging
+
+After a successful build, run `python bundle.py COMPILED_FOLDER OUTPUT_FOLDER` on the target OS. Extract the resulting ZIP (Windows) or tar.gz (Linux) and run `python setup.py` from the extracted directory. Python with Tk is required. The bundled installer detects the `editor` folder. No network access is needed during installation. The Windows build targets the V8 library with four parallel jobs by default. Set `OFFICE_JOBS` to change this limit. The build itself downloads dependencies.
 
 ### Verification
 
@@ -78,9 +82,13 @@ The installer requires an already compiled folder. At the prompt press Enter for
 
 Команды для обеих систем приведены [выше](#build-and-install). Нужны чистая папка, Python 3.10+, Git, Node.js и npm. Ознакомьтесь с [зависимостями проекта](https://github.com/ONLYOFFICE/build_tools/tree/5a1f4bf174a4c8fe927625d7aba02e6306552446). Для Ubuntu разработчики рекомендуют 100 ГБ диска. В Windows используйте короткий путь, Developer PowerShell x64 от Visual Studio, инструменты C++ и Qt 5 MSVC x64. Добавьте Perl и Python Launcher (py.exe) в PATH. Подставьте свои пути.
 
-После компиляции откройте графический установщик командой §python setup.py§ (в Ubuntu нужна команда §python3 setup.py§ и пакет §python3-tk§). Выберите папку собранного редактора и новую папку установки. Для автономной работы оставьте флажок **Онлайн-шаблоны** снятым.
+После компиляции откройте графический установщик командой `python setup.py` (в Ubuntu нужна команда `python3 setup.py` и пакет `python3-tk`). Выберите папку собранного редактора и новую папку установки. Для автономной работы оставьте флажок **Онлайн-шаблоны** снятым.
 
 Сначала выполните `build.py`. Скрипту `install.py` нужна папка с уже скомпилированной программой. При установке нажмите Enter для автономного режима или введите `да` для каталога в браузере. Для установки без вопросов добавьте `--templates off` либо `--templates on`. Выберите новую папку. Установщик не удаляет старый редактор, не меняет ассоциации файлов и брандмауэр. Перед запуском новой сборки закройте старую. Не обновляйте исходники штатной командой upstream поверх патчей.
+
+### Упаковка
+
+После успешной сборки выполните `python bundle.py ПАПКА_РЕДАКТОРА ПАПКА_РЕЗУЛЬТАТА` в целевой ОС. Распакуйте ZIP (Windows) или tar.gz (Linux) и запустите `python setup.py` из распакованной папки. Нужен Python с Tk. Установщик сам найдёт папку `editor`. При установке интернет не нужен. В Windows библиотека V8 по умолчанию собирается в четыре параллельных задания. Лимит меняется переменной `OFFICE_JOBS`. Сама сборка загружает зависимости из интернета.
 
 ### Проверки
 

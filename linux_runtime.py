@@ -2,17 +2,16 @@
 import os
 from pathlib import Path
 import platform
-import shutil
 import subprocess
 
 
 def check_linux(folder):
     if platform.machine() != "x86_64":
         raise ValueError("This package requires Linux x86_64.")
-    if not Path("/lib64/ld-linux-x86-64.so.2").is_file() and not Path("/lib/ld-linux-x86-64.so.2").is_file():
+    loader = next((path for path in (Path("/lib64/ld-linux-x86-64.so.2"),
+                                     Path("/lib/ld-linux-x86-64.so.2")) if path.is_file()), None)
+    if not loader:
         raise ValueError("This editor needs glibc. On Void musl use a Void glibc environment.")
-    if not shutil.which("ldd"):
-        raise ValueError("Install ldd to check shared libraries.")
     targets = [folder / x for x in ("DesktopEditors", "editors_helper", "converter/x2t")]
     targets.extend(folder.glob("**/libqxcb.so"))
     targets.extend(folder.glob("libcef.so"))
@@ -22,7 +21,7 @@ def check_linux(folder):
             failures.append(f"{path.name} missing execute permission")
             continue
         env = dict(os.environ, LC_ALL="C", LD_LIBRARY_PATH=os.pathsep.join(map(str, (path.parent, folder))))
-        result = subprocess.run(["ldd", str(path)], capture_output=True, text=True, env=env)
+        result = subprocess.run([str(loader), "--list", str(path)], capture_output=True, text=True, env=env)
         output = (result.stdout + result.stderr).strip()
         missing = [line.strip() for line in output.splitlines() if "not found" in line]
         if result.returncode or missing:
